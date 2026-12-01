@@ -31,6 +31,18 @@ const renderView = (data) =>
 const bodyRowCount = () =>
   document.querySelectorAll('.materials-table tbody tr').length;
 
+describe('MaterialsView — solo proyectos activos', () => {
+  it('oculta las ordenes que ya no estan en la tabla de proyectos', () => {
+    renderView({
+      materialRequirements: makeRows(5),
+      priorityAnalysis: [{ so: '10001' }, { so: 10003 }],
+    });
+    expect(bodyRowCount()).toBe(2);
+    expect(screen.getByText('#10001')).toBeTruthy();
+    expect(screen.queryByText('#10000')).toBeNull();
+  });
+});
+
 describe('MaterialsView — render progresivo', () => {
   it('pinta como mucho 100 filas aunque la matriz traiga muchas mas', () => {
     renderView({ materialRequirements: makeRows(350) });

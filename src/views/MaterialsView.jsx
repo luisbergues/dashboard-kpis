@@ -21,7 +21,16 @@ export default function MaterialsView({ data }) {
 
   // Mismo guard que el resto de la app: `data` puede llegar sin la seccion si
   // el CSV cambio de forma. Antes `.map` sobre undefined tumbaba la vista.
-  const rows = data.materialRequirements ?? [];
+  //
+  // La tabla del sheet arrastra ordenes viejas (#12028...#12580) sin nombre,
+  // y el titulo dice "Active projects": se muestran solo los SO que siguen en
+  // la tabla de proyectos (priorityAnalysis, la misma que Pipeline). Sin esa
+  // tabla no hay contra que filtrar y se muestra todo, como antes.
+  const activeSos = new Set((data.priorityAnalysis ?? []).map(p => String(p.so ?? '').trim()));
+  const allRows = data.materialRequirements ?? [];
+  const rows = activeSos.size > 0
+    ? allRows.filter(r => activeSos.has(String(r.so ?? '').trim()))
+    : allRows;
   const visibleRows = rows.slice(0, visibleCount);
   const hasMore = rows.length > visibleCount;
 
