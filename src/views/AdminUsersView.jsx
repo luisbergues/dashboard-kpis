@@ -1,12 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircle2, ShieldOff } from 'lucide-react';
-import { db, ref, onValue, update } from '../utils/firebase';
+import { db, ref, onValue, update, get, set } from '../utils/firebase';
 import { useLanguage } from '../utils/LanguageContext';
 import { isSuperAdminRole } from '../utils/adminConfig';
+import { getAssignableEngineers } from '../utils/assignableEngineers';
 import OrphanedProjectsPanel from '../components/OrphanedProjectsPanel';
 import TerminatedEasterEgg from '../components/TerminatedEasterEgg';
 
 const ROLES = ['engineer', 'engineer_nester', 'administrative', 'designer'];
+
+// /team/engineers es lo que lee el <select> "Assign ENG" de Pipeline (ver
+// useTeam.js). Las reglas solo dejan leer /users al super admin, asi que es
+// esta vista la que publica ahi la lista ya filtrada cada vez que cambian los
+// usuarios: aprobar, revocar o cambiar un rol se refleja en el selector.
+async function publishAssignableEngineers(users) {
+  const names = getAssignableEngineers(users);
+  // Una lista vacia dejaria el selector sin opciones (y la regla la rechaza).
+  if (names.length === 0) return;
+  try {
+    const current = (await get(ref(db, 'team/engineers'))).val();
+    const currentList = Array.isArray(current) ? current : Object.values(current || {});
+    if (JSON.stringify([...currentList].sort()) === JSON.stringify(names)) return;
+    await set(ref(db, 'team/engineers'), names);
+  } catch (err) {
+    console.warn('No se pudo actualizar /team/engineers:', err);
+  }
+}
 
 export default function AdminUsersView({ userProfile, data, masterProjects }) {
   const { t } = useLanguage();
@@ -18,7 +37,9 @@ export default function AdminUsersView({ userProfile, data, masterProjects }) {
     if (!db || !isSuperAdminRole(userProfile?.role)) return;
     const usersRef = ref(db, 'users');
     const unsubscribe = onValue(usersRef, (snapshot) => {
-      setUsers(snapshot.val() || {});
+      const all = snapshot.val() || {};
+      setUsers(all);
+      publishAssignableEngineers(all);
     });
     return () => unsubscribe();
   }, [userProfile?.role]);
