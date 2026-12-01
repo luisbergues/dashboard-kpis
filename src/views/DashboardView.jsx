@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Clock, CheckCircle, AlertTriangle, ChevronLeft, ChevronRight, ListTodo, DollarSign, TrendingUp, Download, UserX, ClipboardCheck } from 'lucide-react';
 import { useLanguage } from '../utils/LanguageContext';
 import { useTheme } from '../utils/ThemeContext';
@@ -33,7 +33,7 @@ import {
   calculateGlobalValidationTime
 } from '../services/kpiCalculator';
 import { db, ref, onValue } from '../utils/firebase';
-import { translateText } from '../utils/translateContent';
+import { computeDashboardCounts, buildDashboardSummary, projectsInCheck } from '../utils/dashboardSummary';
 import { chartColors, chartTooltip } from '../utils/chartColors';
 import './DashboardView.css';
 
@@ -56,25 +56,6 @@ function DashboardViewInner({ data, weeklyCompleted = [], projectHistory = {} })
   const { theme } = useTheme();
   // Chart.js dibuja en canvas: necesita colores resueltos, no var(--token).
   const cc = chartColors(theme === 'light');
-
-  // The Executive/Weekly Summary is free text sourced straight from the
-  // spreadsheet (not a catalogued UI string), so the static i18n system
-  // can't translate it. Translate it on the fly via Gemini when viewing in
-  // Spanish; fall back to the original English text while it loads or if
-  // the translation call fails.
-  const [translatedInsights, setTranslatedInsights] = useState({ executive: '', weekly: '', forLang: null });
-  useEffect(() => {
-    if (!data?.insights || language !== 'es') return;
-    let cancelled = false;
-    Promise.all([
-      translateText(data.insights.executive, 'es'),
-      translateText(data.insights.weekly, 'es'),
-    ]).then(([executive, weekly]) => {
-      if (!cancelled) setTranslatedInsights({ executive, weekly, forLang: 'es' });
-    });
-    return () => { cancelled = true; };
-  }, [data?.insights?.executive, data?.insights?.weekly, language]);
-  const showTranslatedInsights = language === 'es' && translatedInsights.forLang === 'es';
 
   const { weekOverWeek = [], insights = {}, meetingPoints = [], topCostProjects = [], financialImpact = { rows: [] }, alerts = {} } = data;
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -138,6 +119,18 @@ function DashboardViewInner({ data, weeklyCompleted = [], projectHistory = {} })
   // semana sin dato confiable queda sin barra en vez de mostrar un numero
   // inventado.
   const completedSeries = useMemo(() => completedChartSeries(weeklyCompleted), [weeklyCompleted]);
+
+  // ─── Resumen y tarjeta "Check": calculados, no copiados del sheet ───────
+  // "Completados esta semana" sale de UNA sola fuente: la barra de esta semana
+  // del grafico de arriba (weekly_completed). Antes el texto del sheet decia a
+  // la vez "42 completados" y "144 esta semana" (el 144 es el acumulado).
+  const thisMonday = startOfWeek(new Date(), { weekStartsOn: 1 }).getTime();
+  const completedThisWeek = completedSeries.find(w => w.weekDate.getTime() === thisMonday)?.value ?? null;
+  const summaryCounts = computeDashboardCounts(filteredProjects, completedThisWeek);
+  const summaryText = buildDashboardSummary(summaryCounts, language);
+  // La tarjeta listaba el banner que arma el sheet, que omitia proyectos que
+  // la tabla si tiene en Check. Ahora es la tabla, filtrada por etapa.
+  const checkProjects = projectsInCheck(filteredProjects);
 
   const historicalChartData = useMemo(() => ({
     labels: completedSeries.map(w => formatWeekAxisLabel(w.weekDate, language)),
@@ -369,8 +362,8 @@ function DashboardViewInner({ data, weeklyCompleted = [], projectHistory = {} })
         )}
       </section>
 
-      {/* Sheet-sourced action-required banners: unassigned engineer + pending Check review */}
-      {(alerts.unassignedEngineer || alerts.pendingCheckReview) && (
+      {/* Unassigned engineer: banner del sheet. Check: calculado de la tabla. */}
+      {(alerts.unassignedEngineer || checkProjects.length > 0) && (
         <SectionErrorBoundary title="Alerts Error">
           <section className="dashboard-alerts-row">
             {alerts.unassignedEngineer && alerts.unassignedEngineer.projects.length > 0 && (
@@ -402,18 +395,18 @@ function DashboardViewInner({ data, weeklyCompleted = [], projectHistory = {} })
               </div>
             )}
 
-            {alerts.pendingCheckReview && alerts.pendingCheckReview.projects.length > 0 && (
+            {checkProjects.length > 0 && (
               <div className="glass-card alert-banner alert-banner-info">
                 <div className="alert-banner-header">
                   <ClipboardCheck className="text-cyan" size={18} />
                   <span>
                     {language === 'es'
-                      ? `${alerts.pendingCheckReview.count} proyecto(s) en 'Check' pendientes de revisión`
-                      : `${alerts.pendingCheckReview.count} project(s) in 'Check' pending review`}
+                      ? `${checkProjects.length} proyecto(s) en 'Check' pendientes de revisión`
+                      : `${checkProjects.length} project(s) in 'Check' pending review`}
                   </span>
                 </div>
                 <div className="alert-banner-list">
-                  {alerts.pendingCheckReview.projects.map((p, idx) => (
+                  {checkProjects.map((p, idx) => (
                     <a
                       key={idx}
                       className="alert-banner-item"
@@ -508,7 +501,7 @@ function DashboardViewInner({ data, weeklyCompleted = [], projectHistory = {} })
                 <Clock className="text-mint" size={20} />
                 {t('dashboard.execSummary')}
               </h3>
-              <p className="insight-text">{(showTranslatedInsights && translatedInsights.executive) || insights.executive}</p>
+              <p className="insight-text">{summaryText.executive}</p>
             </div>
 
             <div className="summary-block mt-lg">
@@ -516,7 +509,7 @@ function DashboardViewInner({ data, weeklyCompleted = [], projectHistory = {} })
                 <CheckCircle className="text-neon-green" size={20} />
                 {t('dashboard.weeklySummary')}
               </h3>
-              <p className="insight-text">{(showTranslatedInsights && translatedInsights.weekly) || insights.weekly}</p>
+              <p className="insight-text">{summaryText.weekly}</p>
             </div>
           </section>
         </div>
