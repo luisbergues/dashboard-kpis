@@ -16,9 +16,10 @@ import ViewSkeleton from './components/ViewSkeleton'
 import AssignDesignerGate from './components/AssignDesignerGate'
 import IntroSplash from './components/IntroSplash'
 
-/* Estaticas a proposito. Las tres primeras: son las unicas pantallas que
-   pueden ser la primera (login, landing de ingenieria, landing de diseñador),
-   asi que partirlas solo agregaria un round-trip antes del primer render util.
+/* Estaticas a proposito. Dashboard y Login: son las pantallas que casi
+   siempre son la primera, asi que partirlas solo agregaria un round-trip
+   antes del primer render util. (Pipeline, landing del diseñador, paso a lazy:
+   pesa ~65 KB de fuente y el diseñador ve el skeleton mientras llega.)
    CalendarView ademas es la que define, en su CSS, los primitivos compartidos
    de toda la app —.btn-primary/.btn-secondary, .form-input, .modal-overlay,
    .status-badge, .toggle-label—, que hoy llegan a las demas vistas solo porque
@@ -26,7 +27,11 @@ import IntroSplash from './components/IntroSplash'
    archivo NO puede pasar a lazy sin dejar sin estilo al login, al Navbar y a
    todos los modales. */
 import DashboardView from './views/DashboardView'
-import PipelineView from './views/PipelineView'
+/* Pipeline: el JS va lazy (mas abajo), pero su CSS sigue estatico y en esta
+   misma posicion. Define .focused-glow, que usa MyProjectsView, y pisa
+   .chip/.status-badge/.project-name de index.css; cargarlo recien al abrir
+   Pipeline cambiaria como se ven las otras vistas segun el orden de visita. */
+import './views/PipelineView.css'
 import LoginView from './views/LoginView'
 import CalendarView from './views/CalendarView'
 
@@ -35,6 +40,7 @@ import CalendarView from './views/CalendarView'
    entera, el calendario y las tablas de admin. Cada una de estas vistas se
    pide recien cuando el usuario la abre; el <Suspense> de mas abajo muestra
    el skeleton mientras llega el chunk. */
+const PipelineView = lazy(() => import('./views/PipelineView'))
 const MaterialsView = lazy(() => import('./views/MaterialsView'))
 const MyProjectsView = lazy(() => import('./views/MyProjectsView'))
 const DesignQualityView = lazy(() => import('./views/DesignQualityView'))

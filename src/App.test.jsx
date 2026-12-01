@@ -159,6 +159,16 @@ const renderApp = () => {
   );
 };
 
+// PipelineView entra por React.lazy: el primer render muestra el skeleton y
+// la vista llega cuando resuelve el import(). Se precarga el modulo y se deja
+// correr la cola de microtareas para que el test arranque con Pipeline montada.
+const renderAppWithPipeline = async () => {
+  await import('./views/PipelineView');
+  const utils = renderApp();
+  await act(async () => {});
+  return utils;
+};
+
 beforeEach(() => {
   // jsdom no implementa scrollIntoView y el efecto de foco de la tarjeta lo
   // llama en cuanto corre su timer.
@@ -180,9 +190,9 @@ afterEach(() => {
 });
 
 describe('cableado del flujo de tags (App + Pipeline)', () => {
-  it('el click en la alerta de tag abre el modal Y sigue abierto pasado el timer de 250 ms', () => {
+  it('el click en la alerta de tag abre el modal Y sigue abierto pasado el timer de 250 ms', async () => {
     vi.useFakeTimers();
-    renderApp();
+    await renderAppWithPipeline();
 
     // La campana lista la alerta de tag armada por buildTagAlerts.
     const bell = screen.getByRole('button', { name: /Notificaciones: 1 sin leer/i });
@@ -209,7 +219,7 @@ describe('cableado del flujo de tags (App + Pipeline)', () => {
   it('marca el tag como leido al hacer click, sin que eso cierre el modal', async () => {
     const { set } = await import('./utils/firebase');
     vi.useFakeTimers();
-    renderApp();
+    await renderAppWithPipeline();
 
     fireEvent.click(screen.getByRole('button', { name: /Notificaciones: 1 sin leer/i }));
     fireEvent.click(screen.getByText(/Julieta te taggeó en SO #12480/));

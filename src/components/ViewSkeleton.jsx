@@ -1,4 +1,5 @@
 import React from 'react';
+import { Loader2 } from 'lucide-react';
 import SkeletonLoader from './SkeletonLoader';
 
 /**
@@ -11,9 +12,16 @@ import SkeletonLoader from './SkeletonLoader';
  * Se usa en dos lugares: mientras se resuelve el fetch/auth inicial y como
  * fallback del <Suspense> que envuelve a las vistas cargadas con React.lazy.
  */
+// Sin .animate-fade-in a proposito: esa animacion arranca en opacity 0, asi
+// que mientras llegaba el chunk de una vista lazy (Materials, Admin) el
+// placeholder era invisible y la pantalla se veia en blanco. El indicador
+// tiene que estar visible desde el primer frame.
 export default function ViewSkeleton() {
   return (
-    <div className="animate-fade-in" aria-busy="true">
+    <div aria-busy="true">
+      <div className="loading-state" role="status">
+        <Loader2 size={20} className="animate-spin" /> Loading...
+      </div>
       <header className="view-header">
         <SkeletonLoader type="text" width="250px" height="32px" />
         <SkeletonLoader type="text" width="180px" height="20px" className="mt-sm" />

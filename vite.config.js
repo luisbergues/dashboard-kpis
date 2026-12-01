@@ -78,6 +78,18 @@ export default defineConfig(({ command }) => ({
               codegen: true,
             }
           : undefined,
+        // Las vistas ya van por React.lazy; lo que quedaba en el chunk de
+        // entrada de ~960 KB eran librerias (Firebase, react-dom, chart.js).
+        // Separarlas no baja lo que se descarga la primera vez, pero ningun
+        // archivo queda gigante y, como casi no cambian entre deploys, el
+        // navegador las reusa de cache cuando solo cambia el codigo de la app.
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-firebase', test: /node_modules[\\/]@?firebase/ },
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'vendor-charts', test: /node_modules[\\/](chart\.js|react-chartjs-2|@kurkle)[\\/]/ },
+          ],
+        },
       },
     },
   },
