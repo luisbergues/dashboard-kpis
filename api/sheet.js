@@ -176,15 +176,17 @@ export default async function handler(req, res) {
     return;
   }
 
+  // Primero la sesion: validar `name` antes dejaba que cualquiera sin login
+  // distinguiera nombres validos (401) de invalidos (400).
+  const decoded = await requireAuth(req, res);
+  if (!decoded) return; // requireAuth ya respondio 401.
+
   const name = typeof req.query?.name === 'string' ? req.query.name : '';
   const entry = Object.prototype.hasOwnProperty.call(SHEETS, name) ? SHEETS[name] : null;
   if (!entry) {
     res.status(400).json({ error: 'Unknown sheet name' });
     return;
   }
-
-  const decoded = await requireAuth(req, res);
-  if (!decoded) return; // requireAuth ya respondio 401.
 
   const allowed =
     emailDomainAllowed(decoded.email) ||

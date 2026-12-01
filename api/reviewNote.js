@@ -11,6 +11,10 @@
 import { requireApprovedUser } from './_lib/requireApprovedUser.js';
 import { getGeminiApiKey } from './_lib/getGeminiApiKey.js';
 import { fetchGeminiWithRetry } from './_lib/fetchGeminiWithRetry.js';
+import { rejectLargeBody } from './_lib/bodyLimit.js';
+
+// Al modelo van solo los primeros 4000 caracteres del borrador.
+const MAX_BODY_BYTES = 32 * 1024;
 
 const GEMINI_MODEL = 'gemini-flash-latest';
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
@@ -39,6 +43,7 @@ export default async function handler(req, res) {
   }
 
   if (!(await requireApprovedUser(req, res, { allowedRoles: ALLOWED_ROLES }))) return;
+  if (rejectLargeBody(req, res, MAX_BODY_BYTES)) return;
 
   const apiKey = getGeminiApiKey();
   if (!apiKey) {

@@ -6,6 +6,10 @@
 import { requireApprovedUser } from './_lib/requireApprovedUser.js';
 import { getGeminiApiKey } from './_lib/getGeminiApiKey.js';
 import { fetchGeminiWithRetry } from './_lib/fetchGeminiWithRetry.js';
+import { rejectLargeBody } from './_lib/bodyLimit.js';
+
+// Al modelo van solo los primeros 4000 caracteres; con margen para UTF-8.
+const MAX_BODY_BYTES = 32 * 1024;
 
 // gemini-flash-latest always points at the current Flash model (currently
 // gemini-3.5-flash). The old pinned gemini-2.0-flash is retired and returns
@@ -20,6 +24,7 @@ export default async function handler(req, res) {
   }
 
   if (!(await requireApprovedUser(req, res))) return;
+  if (rejectLargeBody(req, res, MAX_BODY_BYTES)) return;
 
   const apiKey = getGeminiApiKey();
   if (!apiKey) {

@@ -5,6 +5,11 @@
 import { requireApprovedUser } from './_lib/requireApprovedUser.js';
 import { getGeminiApiKey } from './_lib/getGeminiApiKey.js';
 import { fetchGeminiWithRetry } from './_lib/fetchGeminiWithRetry.js';
+import { rejectLargeBody } from './_lib/bodyLimit.js';
+
+// El cliente manda como mucho ~8 proyectos de contexto y 6 mensajes de
+// historial (ver llmChat.js / ProjectChatbot.jsx): unos pocos KB.
+const MAX_BODY_BYTES = 64 * 1024;
 
 // gemini-flash-latest always points at the current Flash model (currently
 // gemini-3.5-flash). The old pinned gemini-2.0-flash is retired and returns
@@ -19,6 +24,7 @@ export default async function handler(req, res) {
   }
 
   if (!(await requireApprovedUser(req, res))) return;
+  if (rejectLargeBody(req, res, MAX_BODY_BYTES)) return;
 
   const apiKey = getGeminiApiKey();
   if (!apiKey) {
