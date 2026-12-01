@@ -1,6 +1,7 @@
 import Papa from 'papaparse';
 
 import { fetchSheetRows } from './fetchSheet';
+import { cleanProjectName } from './projectName';
 
 // Las URLs de docs.google.com se fueron de aca a proposito: obligaban a tener
 // la planilla publicada en la web y viajaban en el bundle. Ahora la lectura
@@ -250,7 +251,7 @@ export async function fetchAndParseData() {
            if (row[soIdx] && row[soIdx].toUpperCase() !== 'SO#') {
              parsedData.priorityAnalysis.push({
                so: row[soIdx],
-               name: row[nameIdx],
+               name: cleanProjectName(row[nameIdx], row[soIdx]),
                install: row[installIdx],
                eng: row[engIdx],
                status: row[statusIdx],
@@ -354,7 +355,7 @@ export async function fetchAndParseData() {
         } else if (soCell && soCell.toUpperCase() !== 'SO#') {
           parsedData.materialRequirements.push({
             so: row[soIdx],
-            name: row[nameIdx],
+            name: cleanProjectName(row[nameIdx], row[soIdx]),
             thermofoil: row[thermIdx],
             noHoles: row[noHolesIdx],
             dovetail: row[dovetailIdx],
@@ -373,7 +374,7 @@ export async function fetchAndParseData() {
         if (row[soIdx] && row[soIdx].toUpperCase() !== 'SO#') {
           parsedData.statusHistory.push({
             so: row[soIdx],
-            name: row[nameIdx],
+            name: cleanProjectName(row[nameIdx], row[soIdx]),
             status: row[statusIdx],
             statusDate: row[dateIdx],
             history: row[histIdx]
