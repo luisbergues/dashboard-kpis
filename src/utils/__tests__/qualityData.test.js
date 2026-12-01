@@ -346,3 +346,22 @@ describe('parseQualityCsv — tablas WEEKLY KPI', () => {
     expect(parseQualityCsv('a,b\n1,2').weeklyCurrent).toBeNull();
   });
 });
+
+// Si la hoja mete una columna antes de los puntos, leerlos fijos en B/C/D/E
+// dejaba Revision/Nesting en $0 para todos sin ningun error visible.
+describe('parseQualityCsv — columnas de puntos por encabezado', () => {
+  const csv = [
+    'KPI (12/01 - 12/31)',
+    'Engineer,Previous Month KPI,Own Points,Revision Points,Nesting Points,Total KPI,Projects that Added',
+    'Luis,"84,193.50","60,000.00","4,000.00","20,193.50","$84,193.50","12868"',
+  ].join('\n');
+
+  it('lee Own/Revision/Nesting/Total aunque cambien de columna', () => {
+    const luis = parseQualityCsv(csv).currentMonth.rows[0];
+    expect(luis.ownPoints).toBeCloseTo(60000);
+    expect(luis.revisionPoints).toBeCloseTo(4000);
+    expect(luis.nestingPoints).toBeCloseTo(20193.5);
+    expect(luis.totalKPI).toBeCloseTo(84193.5);
+    expect(luis.projects).toBe('12868');
+  });
+});

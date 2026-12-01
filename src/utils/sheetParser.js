@@ -498,11 +498,21 @@ function parsePeriodTable(data, titlePattern) {
   // Sin encabezado se cae a las posiciones historicas (F y G).
   let projectsCol = 5;
   let explanationCol = 6;
+  // Lo mismo para los puntos: leidos fijos en B/C/D/E, una columna nueva o
+  // movida en la hoja deja Revision/Nesting en $0 para todos sin ningun error.
+  let ownCol = 1;
+  let revisionCol = 2;
+  let nestingCol = 3;
+  let totalCol = 4;
   const header = data[cursor];
   if (normalize(header?.[0]) === 'engineer') {
     const find = (label) => header.findIndex(cell => normalize(cell).includes(label));
     if (find('projects') !== -1) projectsCol = find('projects');
     if (find('explanation') !== -1) explanationCol = find('explanation');
+    if (find('own') !== -1) ownCol = find('own');
+    if (find('revision') !== -1) revisionCol = find('revision');
+    if (find('nesting') !== -1) nestingCol = find('nesting');
+    if (find('total kpi') !== -1) totalCol = find('total kpi');
     cursor++;
   }
 
@@ -518,14 +528,14 @@ function parsePeriodTable(data, titlePattern) {
 
     rows.push({
       engineer,
-      ownPoints: parseNumericCell(row[1]),
-      revisionPoints: parseNumericCell(row[2]),
-      nestingPoints: parseNumericCell(row[3]),
-      // Columna E de la hoja, no la suma de B+C+D: la hoja calcula con
-      // precision completa y redondea al final, asi que en varias filas la
-      // suma de lo que se muestra da un centavo mas. Se muestra lo que dice
-      // la hoja.
-      totalKPI: parseNumericCell(row[4]),
+      ownPoints: parseNumericCell(row[ownCol]),
+      revisionPoints: parseNumericCell(row[revisionCol]),
+      nestingPoints: parseNumericCell(row[nestingCol]),
+      // Columna "Total KPI" de la hoja, no la suma de las otras tres: la hoja
+      // calcula con precision completa y redondea al final, asi que en varias
+      // filas la suma de lo que se muestra da un centavo mas. Se muestra lo
+      // que dice la hoja.
+      totalKPI: parseNumericCell(row[totalCol]),
       projects: String(row[projectsCol] ?? '').trim(),
       explanation: String(row[explanationCol] ?? '').trim(),
     });
