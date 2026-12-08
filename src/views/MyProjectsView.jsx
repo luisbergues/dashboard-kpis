@@ -11,7 +11,7 @@ import { useLanguage } from '../utils/LanguageContext';
 import {
   Briefcase, Calendar, Check, Clock,
   AlertCircle, Download, ToggleLeft, ToggleRight, X, Info, StickyNote, Plus, Trash2, Flag, Users, User,
-  ChevronDown, ChevronUp, ArrowUpDown, TrendingUp, CheckCircle2, Image as ImageIcon, Loader2, FileText, Paperclip,
+  ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ArrowUpDown, TrendingUp, CheckCircle2, Image as ImageIcon, Loader2, FileText, Paperclip,
   LayoutGrid, NotebookPen, ListChecks, Pencil, AtSign, FlagTriangleRight, AlertTriangle
 } from 'lucide-react';
 import { compressImage, uploadNoteAttachment } from '../services/imageService';
@@ -334,12 +334,33 @@ function MyProjectsViewInner({
   // actividad intermedias se rellenan con 0 (ver calculateWeeklyCompletions),
   // pero no se inventan semanas ANTERIORES a la primera con datos: el eje
   // arranca corto y se estira hasta 6 a medida que se acumula historial.
+  //
+  // `weekOffset` es cuantas semanas hacia atras se corrio la ventana con las
+  // flechas. 0 = el tramo mas reciente, que es como se veia antes.
+  const WEEKLY_WINDOW = 6;
+  const [weekOffset, setWeekOffset] = useState(0);
   const weeklyDataRaw = calculateWeeklyCompletions(
     derivedProjectStages,
     [...myProjectsRaw, ...myArchivedProjects],
-    6,
-    language
+    WEEKLY_WINDOW,
+    language,
+    weekOffset
   );
+
+  // Tope real de retroceso: con 8 semanas de historial y ventana de 6, el
+  // offset util maximo es 2.
+  const maxWeekOffset = Math.max(0, (weeklyDataRaw.totalWeeks || 0) - WEEKLY_WINDOW);
+
+  // El historial se recalcula en cada refresco de datos (cada 30 s) y puede
+  // ACHICARSE: por ejemplo si un proyecto se archiva sin snapshot y sus
+  // semanas dejan de contar. Si eso pasa mientras el usuario esta mirando
+  // semanas viejas, `weekOffset` queda apuntando mas atras de lo que existe.
+  // El calculo ya se protege solo (acota el offset para dibujar), pero el
+  // ESTADO de la vista sigue alto, asi que las flechas dejan de responder
+  // hasta que el usuario hace varios clicks "en el vacio".
+  useEffect(() => {
+    // TODO(human): reconciliar weekOffset cuando maxWeekOffset se achica.
+  }, [maxWeekOffset]);
   // Los labels de las series salen del diccionario estatico (antes estaban
   // fijos en ingles dentro de kpiCalculator).
   // El color de cada serie sale de su `tone` (kpiCalculator no conoce el
@@ -1505,7 +1526,40 @@ function MyProjectsViewInner({
             <div className="projects-analytics-grid">
               <SectionErrorBoundary title="Weekly Output Error">
                 <div className="analytics-card">
-                  <h4 className="chart-subtitle" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>Projects Completed (Weekly)</h4>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '12px' }}>
+                    <h4 className="chart-subtitle" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', margin: 0 }}>Projects Completed (Weekly)</h4>
+                    {hasEnoughWeeklyHistory && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0 }}>
+                        <button
+                          type="button"
+                          className="btn-icon"
+                          onClick={() => setWeekOffset(o => Math.min(maxWeekOffset, o + 1))}
+                          disabled={weekOffset >= maxWeekOffset}
+                          aria-label={language === 'es' ? 'Semanas anteriores' : 'Earlier weeks'}
+                          title={language === 'es' ? 'Semanas anteriores' : 'Earlier weeks'}
+                          style={{ padding: '2px', opacity: weekOffset >= maxWeekOffset ? 0.3 : 1 }}
+                        >
+                          <ChevronLeft size={16} />
+                        </button>
+                        <span className="text-muted" style={{ fontSize: '0.72rem', minWidth: '96px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                          {weeklyDataRaw.labels.length > 0
+                            ? `${weeklyDataRaw.labels[0]} – ${weeklyDataRaw.labels[weeklyDataRaw.labels.length - 1]}`
+                            : ''}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn-icon"
+                          onClick={() => setWeekOffset(o => Math.max(0, o - 1))}
+                          disabled={weekOffset <= 0}
+                          aria-label={language === 'es' ? 'Semanas siguientes' : 'Later weeks'}
+                          title={language === 'es' ? 'Semanas siguientes' : 'Later weeks'}
+                          style={{ padding: '2px', opacity: weekOffset <= 0 ? 0.3 : 1 }}
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   <div style={{ height: '220px' }}>
                     {hasEnoughWeeklyHistory ? (
                       <Line data={weeklyData} options={lineOptions} />
@@ -2319,7 +2373,7 @@ function MyProjectsViewInner({
                 >
                   <option value="" disabled>{language === 'es' ? 'Seleccionar diseñador...' : 'Select designer...'}</option>
                   {DESIGNERS.map(name => (
-                    <option key={name} value={name} style={{ color: '#000' }}>{name}</option>
+                    <option key={name} value={name}>{name}</option>
                   ))}
                 </select>
                 <button type="submit" className="btn-primary" disabled={!designerSearchTerm.trim()} style={{ padding: '0 16px' }}>
@@ -2352,7 +2406,7 @@ function MyProjectsViewInner({
                 >
                   <option value="" disabled>{language === 'es' ? 'Seleccionar ingeniero...' : 'Select engineer...'}</option>
                   {designersList.map(name => (
-                    <option key={name} value={name} style={{ color: '#000' }}>{name}</option>
+                    <option key={name} value={name}>{name}</option>
                   ))}
                 </select>
                 <button type="submit" className="btn-primary" disabled={!collabSearchTerm.trim()} style={{ padding: '0 16px' }}>

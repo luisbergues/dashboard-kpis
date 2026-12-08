@@ -499,7 +499,7 @@ function isoWeekKey(date) {
  * @param {Array} myProjects
  * @param {number} weekCount - how many of the most recent weeks (with data) to keep
  */
-export function calculateWeeklyCompletions(projectStages, myProjects = [], weekCount = 8, language = 'en') {
+export function calculateWeeklyCompletions(projectStages, myProjects = [], weekCount = 8, language = 'en', weekOffset = 0) {
   const weeksData = {};
 
   const myProjectSos = new Set(myProjects.map(p => p.so));
@@ -552,7 +552,19 @@ export function calculateWeeklyCompletions(projectStages, myProjects = [], weekC
     }
   }
 
-  const sortedKeys = filledKeys.slice(-weekCount);
+  // Ventana deslizable. `weekOffset` es cuantas semanas hacia atras se corrio
+  // el tramo visible: 0 es el extremo mas reciente, que es como se comportaba
+  // antes de existir las flechas.
+  //
+  // El acotado se hace ACA y no solo en la vista: el historial se recalcula en
+  // cada refresco, y si se achica (un proyecto que se archiva sin snapshot,
+  // por ejemplo) un offset viejo apuntaria fuera del array. Acotar en el
+  // calculo garantiza que el eje nunca salga vacio por ese motivo.
+  const maxOffset = Math.max(0, filledKeys.length - weekCount);
+  const offset = Math.min(Math.max(0, Math.floor(Number(weekOffset) || 0)), maxOffset);
+  const end = filledKeys.length - offset;
+  const start = Math.max(0, end - weekCount);
+  const sortedKeys = filledKeys.slice(start, end);
   const labels = sortedKeys.map(k => {
     const { weekStart } = weeksData[k];
     // Respeta el idioma de la app en vez del locale del sistema operativo.
@@ -571,6 +583,11 @@ export function calculateWeeklyCompletions(projectStages, myProjects = [], weekC
     // `weekCount` real tras el relleno: la vista lo usa para decidir si hay
     // suficiente historial como para graficar algo util.
     weeksWithData: presentKeys.length,
+    // Semanas disponibles en total (con relleno de huecos incluido) y el
+    // offset ya acotado. La vista los usa para desactivar cada flecha en su
+    // extremo sin tener que repetir la aritmetica.
+    totalWeeks: filledKeys.length,
+    weekOffset: offset,
     datasets: [
       {
         // `labelKey` alimenta el diccionario estatico (ver translations.js);

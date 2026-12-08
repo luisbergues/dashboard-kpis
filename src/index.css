@@ -10,6 +10,19 @@
    abajo. Ningún componente debería usar un color literal: si algo necesita
    destacarse sin tener significado, va el primario (--text / --on-primary). */
 :root {
+  /* Le dice al navegador en qué modo pintar lo que dibuja ÉL y no nosotros:
+     el campo y el popup de un <select>, las barras de scroll, los date
+     pickers. Sin esta línea el UA los pinta en claro siempre, aunque la app
+     esté en oscuro: por eso el <select> de "Diseñador a Cargo" salía blanco
+     con texto negro. El `background: var(--overlay-05)` del control es un
+     blanco al 5 %, y sobre una base blanca del UA sigue siendo blanco.
+
+     ChecklistView.css y LogbookView.css ya lo resolvían así, pero acotado a
+     su propio contenedor; acá vale para toda la app. Al promoverlo se pudo
+     sacar el `style={{ color: '#000' }}` que cada <option> arrastraba para
+     ser legible sobre ese popup blanco — un parche del síntoma. */
+  color-scheme: dark;
+
   --bg:          #111312;
   --surface:     #191C1A;
   --surface-2:   #212522;
@@ -337,6 +350,10 @@ h1, h2, h3, h4, h5, h6 {
    tarjetas blancas con borde suave, acento carbón, botones píldora y
    Plus Jakarta Sans. Solo afecta al modo claro; el oscuro queda igual. */
 :root.light-theme {
+  /* Contraparte de la declaración en :root: en claro los controles nativos
+     vuelven a pintarse claros, que es lo correcto. */
+  color-scheme: light;
+
   /* Paleta unificada, modo claro. Los alias heredados (--card-bg,
      --color-cyan, ...) se definen una sola vez en :root y siguen a estos
      tokens solos. */

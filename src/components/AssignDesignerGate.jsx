@@ -94,7 +94,7 @@ export default function AssignDesignerGate({ pending, onAssign, onSignOut }) {
           >
             <option value="" disabled>{t('assignDesigner.placeholder')}</option>
             {DESIGNERS.map(name => (
-              <option key={name} value={name} style={{ color: '#000' }}>{name}</option>
+              <option key={name} value={name}>{name}</option>
             ))}
           </select>
 

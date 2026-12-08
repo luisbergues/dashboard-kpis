@@ -593,7 +593,13 @@
 .modal-content {
   width: 90%;
   max-width: 500px;
-  background: var(--text); /* Solid opaque color to prevent transparency */
+  /* --surface, NO --text. `--text` es el token del TEXTO: usarlo de fondo
+     invierte el modal en los dos temas (en oscuro quedaba blanco, en claro
+     oscuro) y deja cualquier texto plano del cuerpo del mismo color que su
+     propio fondo. Solo se veia algo porque todos los hijos pisan su color a
+     mano. El comentario original pedia "un color opaco", que es justamente
+     lo que --surface es, y ademas sigue al tema. */
+  background: var(--surface);
   border: 1px solid var(--card-border);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 30px var(--accent-line);
   padding: var(--spacing-lg);

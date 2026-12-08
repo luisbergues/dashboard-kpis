@@ -901,7 +901,7 @@ function PipelineViewInner({
                         >
                           <option value="" disabled>{language === 'es' ? 'Asignar ING' : 'Assign ENG'}</option>
                           {engineers.map(d => (
-                            <option key={d} value={d} style={{ color: '#000' }}>{d}</option>
+                            <option key={d} value={d}>{d}</option>
                           ))}
                         </select>
                       )}
