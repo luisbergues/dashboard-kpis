@@ -1,6 +1,14 @@
 import Papa from 'papaparse';
 
-const CSV_URL = 'https://docs.google.com/spreadsheets/d/1qENXOvlEEY70LQ4i4EQBA0rGpuDr9L1sQIPtEL-Rm1I/export?format=csv';
+// El ID de la planilla NO va hardcodeado: este repo es publico y el ID es
+// suficiente para leer los datos si la planilla esta compartida por link.
+// Exportalo antes de correr el script:  SHEET_ID=... node download-csv.js
+const SHEET_ID = process.env.SHEET_ID;
+if (!SHEET_ID) {
+  console.error('Falta la variable de entorno SHEET_ID.');
+  process.exit(1);
+}
+const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv`;
 
 async function main() {
   const cacheBuster = `&t=${new Date().getTime()}`;

@@ -13,9 +13,7 @@
     "deploy:rules": "npx --yes --package firebase-tools firebase deploy --only database"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "^4.3.2",
     "@tanstack/react-query": "^5.101.0",
-    "autoprefixer": "^10.5.2",
     "browser-image-compression": "^2.0.2",
     "chart.js": "^4.5.1",
     "date-fns": "^4.2.1",
@@ -26,28 +24,30 @@
     "lucide-react": "^1.16.0",
     "papaparse": "^5.5.3",
     "pdfjs-dist": "^6.2.108",
-    "postcss": "^8.5.16",
     "react": "^19.2.6",
     "react-chartjs-2": "^5.3.1",
     "react-dom": "^19.2.6",
     "react-hot-toast": "^2.6.0",
-    "react-to-print": "^3.3.0",
-    "tailwindcss": "^4.3.2",
-    "vite-plugin-pwa": "^1.3.0"
+    "react-to-print": "^3.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@tailwindcss/postcss": "^4.3.2",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "autoprefixer": "^10.5.2",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
     "jsdom": "^30.0.0",
+    "postcss": "^8.5.16",
+    "tailwindcss": "^4.3.2",
     "vite": "^8.0.12",
+    "vite-plugin-pwa": "^1.3.0",
     "vitest": "^4.1.8"
   },
   "overrides": {
