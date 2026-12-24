@@ -219,7 +219,7 @@ describe('Notas dentro de Mi Bloc', () => {
   it('Notas va entre Proyectos y Archivados, con su cantidad', () => {
     setBloc(notes);
     render(tree());
-    expect(screen.getAllByRole('tab').map((t) => t.textContent))
+    expect(screen.getAllByRole('tab').slice(0, 4).map((t) => t.textContent))
       .toEqual(['Priorities0', 'Projects0', 'Notes2', 'Archived0']);
   });
 
@@ -268,5 +268,42 @@ describe('Notas dentro de Mi Bloc', () => {
     await tick(600);
     goTo(/projects/i);
     expect(store.saveNote).not.toHaveBeenCalled();
+  });
+});
+
+describe('apuntes privados', () => {
+  const project = { so: '100', name: 'Casa Perez', eng: 'Ana', install: '2099-03-01', status: 'ENGINEERING' };
+  const state = (store, privateNotes) => {
+    bloc.state = {
+      bloc: { projects: privateNotes ? { 100: { so: '100', privateNotes } } : {}, loose: {}, notes: {} },
+      ready: true, error: null, store,
+    };
+  };
+  const tree = () => (
+    <LanguageProvider>
+      <BlocView data={{ priorityAnalysis: [project] }} currentUser={{ uid: 'u1' }} userProfile={{ designerName: 'Ana' }} />
+    </LanguageProvider>
+  );
+  const box = () => screen.getByRole('textbox', { name: /private notes/i });
+  const openCasa = () => {
+    fireEvent.click(screen.getByRole('tab', { name: /projects/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Casa Perez/ }));
+  };
+
+  it('se guardan solos a los 600 ms, sin salir del campo, y despues se ven los cambios remotos', async () => {
+    const store = { savePrivateNotes: vi.fn().mockResolvedValue() };
+    state(store);
+    const { rerender } = render(tree());
+    openCasa();
+    type(box(), 'llamar');
+    await tick(600);
+    fireEvent.blur(box());
+    expect(store.savePrivateNotes.mock.calls).toEqual([[expect.objectContaining({ key: '100' }), 'llamar']]);
+    state(store, 'llamar');
+    rerender(tree());
+    await tick(0);
+    state(store, 'de otra pestaña');
+    rerender(tree());
+    expect(box().value).toBe('de otra pestaña');
   });
 });

@@ -1,10 +1,11 @@
 // Guardado automático de lo que se escribe: notas y apuntes privados.
-import { useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer } from 'react';
 
 // Un valor pendiente por id, cada uno con su reloj: escribir en otro lado no
 // descarta lo anterior.
-function createQueue(run, delay) {
+function createQueue(delay) {
   const pending = new Map();
+  let run;
 
   const cancel = (id) => {
     clearTimeout(pending.get(id)?.timer);
@@ -17,6 +18,7 @@ function createQueue(run, delay) {
   };
 
   return {
+    use(save) { run = save; },
     cancel,
     has: (id) => pending.has(id),
     schedule(id, value) {
@@ -31,10 +33,9 @@ function createQueue(run, delay) {
 
 /** Llama `save(id, value)` `delay` ms después de la última tecla de cada id. */
 export function useAutosave(save, delay = 600) {
-  // Lo último renderizado, para poder guardar ya desmontado.
-  const latest = useRef(save);
-  useLayoutEffect(() => { latest.current = save; });
-  const queue = useMemo(() => createQueue((id, value) => latest.current(id, value), delay), [delay]);
+  const queue = useMemo(() => createQueue(delay), [delay]);
+  // El `save` del último render, que es el que vale ya desmontado.
+  useLayoutEffect(() => { queue.use(save); });
 
   // Al cerrar o tapar la pestaña, y al desmontarse, no se espera el reloj.
   useEffect(() => {
