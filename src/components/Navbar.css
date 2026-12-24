@@ -280,6 +280,17 @@
 
 /* Hide user section in bottom navbar on mobile */
 @media (max-width: 767px) {
+  /* La barra ya no entra en un teléfono: que se deslice en vez de recortar las
+     últimas pestañas (la página esconde el desborde horizontal). */
+  .nav-links {
+    justify-content: safe space-around;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .nav-btn {
+    flex: none;
+  }
+
   .nav-user-section {
     display: none !important;
   }

@@ -43,6 +43,7 @@ import CalendarView from './views/CalendarView'
 const PipelineView = lazy(() => import('./views/PipelineView'))
 const MaterialsView = lazy(() => import('./views/MaterialsView'))
 const MyProjectsView = lazy(() => import('./views/MyProjectsView'))
+const BlocView = lazy(() => import('./views/BlocView'))
 const DesignQualityView = lazy(() => import('./views/DesignQualityView'))
 const ProjectDetailView = lazy(() => import('./views/ProjectDetailView'))
 const LogbookView = lazy(() => import('./views/LogbookView'))
@@ -698,6 +699,8 @@ function App() {
       case 'my-projects':
         return isDesigner ? null : <MyProjectsView data={mergedData} currentUser={currentUser} userProfile={userProfile} setActiveTab={setActiveTab} setFocusedProjectSo={setFocusedProjectSo} focusedProjectSo={focusedProjectSo} clearFocusedProjectSo={() => setFocusedProjectSo(null)} focusedNoteRef={focusedNoteRef} setFocusedNoteRef={setFocusedNoteRef} clearFocusedNoteRef={() => setFocusedNoteRef(null)} engineerDirectory={engineerDirectory} unreadForMe={unreadForMe} tagsByNote={tagsByNote} markTagRead={markTagRead} />;
       case 'pipeline': return <PipelineView data={mergedData} currentUser={currentUser} userProfile={userProfile} focusedProjectSo={focusedProjectSo} clearFocusedProjectSo={() => setFocusedProjectSo(null)} focusedNoteRef={focusedNoteRef} clearFocusedNoteRef={() => setFocusedNoteRef(null)} engineerDirectory={engineerDirectory} unreadByProject={unreadByProject} tagsByNote={tagsByNote} />;
+      case 'bloc':
+        return isDesigner ? null : <BlocView data={mergedData} currentUser={currentUser} userProfile={userProfile} />;
       case 'materials':
         return isDesigner ? null : <MaterialsView data={mergedData} />;
       case 'quality': 
