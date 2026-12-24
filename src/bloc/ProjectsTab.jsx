@@ -7,7 +7,7 @@ import { daysUntil, relativeDays } from './format';
 import { formatDisplayDate } from '../utils/dateFormat';
 import { useLanguage } from '../utils/LanguageContext';
 
-export default function ProjectsTab({ active, store, emptyReason }) {
+export default function ProjectsTab({ active, store, emptyReason, drafts }) {
   const { t, language } = useLanguage();
   const [openKey, setOpenKey] = useState(null);
   const open = active.find((p) => p.key === openKey);
@@ -18,6 +18,7 @@ export default function ProjectsTab({ active, store, emptyReason }) {
         key={open.key}
         project={open}
         store={store}
+        drafts={drafts}
         onBack={() => setOpenKey(null)}
         actions={(
           <button

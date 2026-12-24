@@ -7,11 +7,11 @@ import { useLanguage } from '../utils/LanguageContext';
 // Guarda el borrador si hay algo que guardar. Se puede llamar dos veces: la
 // segunda ya no encuentra borrador.
 function flush(box) {
-  const { draft, node, value, onSave, multiline, allowEmpty } = box;
+  const { draft, node, value, onSave, allowEmpty } = box;
   box.draft = null;
   // Una fecha a medio borrar informa '' y borraría la guardada.
   if (draft === null || node?.validity?.badInput) return;
-  const next = multiline ? draft : draft.trim();
+  const next = draft.trim();
   if (next !== value && (next || allowEmpty)) onSave(next);
 }
 
@@ -20,16 +20,16 @@ function flush(box) {
  * emite blur cuando saca del DOM el elemento con foco, p. ej. si un refresco
  * archiva el proyecto). Mientras hay algo escrito sin guardar manda el
  * borrador: un snapshot que llegue en el medio no lo pisa. Escape vuelve al
- * valor guardado. Un campo de texto en blanco no se guarda (salvo `allowEmpty`,
- * para fechas y apuntes).
+ * valor guardado. Un campo en blanco no se guarda (salvo `allowEmpty`, para
+ * fechas).
  */
-export function InlineField({ value, onSave, multiline, allowEmpty, ...props }) {
+export function InlineField({ value, onSave, allowEmpty, ...props }) {
   const [draft, setDraft] = useState(null);
   // Copia de lo último renderizado, para poder guardar ya desmontado.
   const latest = useRef({ draft: null });
 
   useLayoutEffect(() => {
-    Object.assign(latest.current, { value, onSave, multiline, allowEmpty });
+    Object.assign(latest.current, { value, onSave, allowEmpty });
   });
   useEffect(() => {
     const box = latest.current;
@@ -42,7 +42,6 @@ export function InlineField({ value, onSave, multiline, allowEmpty, ...props }) 
   };
 
   const onKeyDown = (e) => {
-    if (multiline) return;
     if (e.key === 'Enter') commit();
     if (e.key === 'Escape') {
       latest.current.draft = null;
@@ -50,9 +49,8 @@ export function InlineField({ value, onSave, multiline, allowEmpty, ...props }) 
     }
   };
 
-  const Field = multiline ? 'textarea' : 'input';
   return (
-    <Field
+    <input
       {...props}
       value={draft ?? value}
       onChange={(e) => {

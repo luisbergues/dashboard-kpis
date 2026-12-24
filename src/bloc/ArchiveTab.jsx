@@ -7,7 +7,7 @@ import Progress from './Progress';
 import { formatDisplayDate } from '../utils/dateFormat';
 import { useLanguage } from '../utils/LanguageContext';
 
-export default function ArchiveTab({ archived, store }) {
+export default function ArchiveTab({ archived, store, drafts }) {
   const { t, language } = useLanguage();
   const [openKey, setOpenKey] = useState(null);
   const open = archived.find((p) => p.key === openKey);
@@ -32,6 +32,7 @@ export default function ArchiveTab({ archived, store }) {
         key={open.key}
         project={open}
         store={store}
+        drafts={drafts}
         readOnly
         onBack={() => setOpenKey(null)}
         actions={<>{reason(open)}{restore(open)}</>}

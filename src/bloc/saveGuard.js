@@ -52,7 +52,7 @@ export function createSaveGuard(setFailure) {
     wrap: (store) => Object.fromEntries(Object.entries(store).map(([name, action]) => [
       name,
       (...args) => {
-        if (stillThere[name] && !stillThere[name](...args)) return Promise.resolve();
+        if (stillThere[name] && !stillThere[name](...args)) return Promise.resolve(false);
         const result = action(...args);
         return result.saved ? { ...result, saved: track(result.saved) } : track(result);
       },

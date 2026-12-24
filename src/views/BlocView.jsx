@@ -11,6 +11,7 @@ import { fill } from '../bloc/format';
 import { LostAddContext } from '../bloc/lostAdd';
 import { createNoteMemory } from '../bloc/noteMemory';
 import { createSaveGuard } from '../bloc/saveGuard';
+import { createDraftBox } from '../bloc/useAutosave';
 import { useBloc } from '../bloc/useBloc';
 import { useLanguage } from '../utils/LanguageContext';
 import './BlocView.css';
@@ -23,6 +24,8 @@ export default function BlocView({ data, currentUser, userProfile }) {
   const [tab, setTab] = useState('priorities');
   const [failure, setFailure] = useState(null);
   const [noteMemory] = useState(createNoteMemory);
+  // Apuntes privados sin confirmar, por project.key: sobreviven a salir del proyecto.
+  const [privateDrafts] = useState(createDraftBox);
   const [guard] = useState(() => createSaveGuard(setFailure));
   // Layout effect: corre antes que las limpiezas de los campos que se desmontan
   // en este mismo render.
@@ -88,6 +91,7 @@ export default function BlocView({ data, currentUser, userProfile }) {
             rows={rows}
             notes={bloc.notes}
             memory={noteMemory}
+            drafts={privateDrafts}
             store={safeStore}
             emptyReason={emptyReason}
           />

@@ -1,7 +1,8 @@
 // Notas rápidas: lista a un lado y editor con guardado automático.
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { DeleteButton } from './controls';
+import { LostAddContext } from './lostAdd';
 import { createNoteMemory } from './noteMemory';
 import { useDraftAutosave } from './useAutosave';
 import { useLanguage } from '../utils/LanguageContext';
@@ -45,6 +46,7 @@ export default function NotesTab({ notes, store, memory }) {
   const [selected, setSelected] = useState(kept.selected);
   const [created, setCreated] = useState(null);
   const newRef = useRef(null);
+  const reportLost = useContext(LostAddContext);
   const draft = useDraftAutosave({
     box: kept.drafts,
     read: (id) => content(notes[id]),
@@ -58,17 +60,28 @@ export default function NotesTab({ notes, store, memory }) {
     setCreated(null);
   };
 
-  // Sin esperar `saved`: sin conexión no resuelve nunca. Si falla, avisa el store.
+  // Sin esperar `saved`: sin conexión no resuelve nunca. Si falla, avisa el
+  // store, y acá se muestra lo escrito en una nota que ya no va a existir.
   const add = () => {
-    const { id } = store.createNote();
+    const { id, saved } = store.createNote();
     select(id);
     setCreated(id);
+    saved.then((ok) => ok !== false, () => false).then((ok) => {
+      if (ok) return;
+      const text = content(kept.drafts.get(id));
+      draft.cancel(id);
+      kept.drafts.discard(id);
+      const lost = [text?.title, text?.body].filter((part) => part?.trim()).join(' — ');
+      if (lost) reportLost(lost);
+    });
   };
 
+  // El reloj se corta antes de borrar; el borrador se suelta recién confirmado,
+  // para no perder lo último escrito si el borrado se rechaza.
   const remove = (id) => {
-    draft.discard(id);
+    draft.cancel(id);
     select(null);
-    store.removeNote(id);
+    store.removeNote(id).then((ok) => { if (ok !== false) kept.drafts.discard(id); }, () => {});
     newRef.current?.focus();
   };
 

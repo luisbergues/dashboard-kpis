@@ -172,7 +172,7 @@ describe('createBlocStore', () => {
     update.mockReturnValueOnce(new Promise(() => {}));
     const { id, saved } = store.createNote();
     expect(saved).toBeInstanceOf(Promise);
-    expect(written()).toEqual({ [`notes/${id}`]: { title: '', body: '', updated: NOW } });
+    expect(written()).toEqual({ [`notes/${id}`]: { title: '', body: '', createdAt: NOW, updated: NOW } });
 
     update.mockClear();
     await store.saveNote(id, { title: 'T', body: 'B' });

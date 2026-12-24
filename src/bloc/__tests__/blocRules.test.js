@@ -14,6 +14,17 @@ describe('reglas de bloc', () => {
     expect(rule).not.toContain('||');
   });
 
+  // Las escrituras van por ruta: sin esto, un guardado encolado sin conexion o
+  // tardio volveria a crear, a medias, algo borrado en otro equipo.
+  it.each([
+    ['notas', (b) => b.notes.$id, ['createdAt', 'title', 'body', 'updated']],
+    ['tareas sueltas', (b) => b.loose.$id, ['title', 'createdAt']],
+    ['hitos de proyecto', (b) => b.projects.$key.milestones.$id, ['title', 'createdAt']],
+  ])('%s: lo que quede tiene que estar completo', (_, node, required) => {
+    const rule = node(rules.bloc.$uid)?.['.validate'];
+    expect(rule).toBe(`newData.hasChildren([${required.map((f) => `'${f}'`).join(', ')}])`);
+  });
+
   it('el nodo raiz no da acceso: nadie puede listar ni pisar los blocs ajenos', () => {
     // En RTDB un permiso de arriba cascada hacia abajo y no se puede revocar.
     expect(rules.bloc['.read']).toBeUndefined();

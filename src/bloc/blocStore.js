@@ -103,9 +103,12 @@ export function createBlocStore(uid) {
 
     // No es async: el id tiene que estar antes de que el servidor confirme, que
     // sin conexión no pasa nunca.
+    // createdAt se escribe solo acá: las reglas lo exigen, así que un saveNote
+    // que llegue después de borrar la nota en otro equipo no la recrea.
     createNote() {
       const id = newId();
-      return { id, saved: write({ [`notes/${id}`]: { title: '', body: '', updated: Date.now() } }) };
+      const now = Date.now();
+      return { id, saved: write({ [`notes/${id}`]: { title: '', body: '', createdAt: now, updated: now } }) };
     },
 
     async saveNote(id, { title, body }) {

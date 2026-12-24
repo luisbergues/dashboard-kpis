@@ -1,22 +1,21 @@
 // Un proyecto abierto: datos de la Sheet (solo lectura), hitos y apuntes.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { orderMilestones, progress } from './blocModel';
 import { AddForm } from './controls';
 import MilestoneItem from './MilestoneItem';
 import Progress from './Progress';
-import { createDraftBox, useDraftAutosave } from './useAutosave';
+import { useDraftAutosave } from './useAutosave';
 import { formatDisplayDate } from '../utils/dateFormat';
 import { useLanguage } from '../utils/LanguageContext';
 
-export default function ProjectDetail({ project, store, onBack, actions, readOnly }) {
+export default function ProjectDetail({ project, store, onBack, actions, readOnly, drafts }) {
   const { t, language } = useLanguage();
   const backRef = useRef(null);
   useEffect(() => { backRef.current?.focus(); }, []);
 
-  const [box] = useState(createDraftBox);
   const notes = useDraftAutosave({
-    box,
+    box: drafts,
     read: () => project.privateNotes,
     save: (_, value) => store.savePrivateNotes(project, value),
   });
@@ -75,7 +74,7 @@ export default function ProjectDetail({ project, store, onBack, actions, readOnl
       <section className="bloc-card">
         <h3>{t('bloc.privateNotes')}</h3>
         {readOnly ? (
-          <p className="bloc-readonly-notes">{project.privateNotes || '—'}</p>
+          <p className="bloc-readonly-notes">{notes.value(project.key) || '—'}</p>
         ) : (
           <textarea
             rows={6}

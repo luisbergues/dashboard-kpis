@@ -212,7 +212,20 @@
     "bloc": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('role').val() !== 'designer'",
-        ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('role').val() !== 'designer'"
+        ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('role').val() !== 'designer'",
+        "notes": {
+          "$id": { ".validate": "newData.hasChildren(['createdAt', 'title', 'body', 'updated'])" }
+        },
+        "loose": {
+          "$id": { ".validate": "newData.hasChildren(['title', 'createdAt'])" }
+        },
+        "projects": {
+          "$key": {
+            "milestones": {
+              "$id": { ".validate": "newData.hasChildren(['title', 'createdAt'])" }
+            }
+          }
+        }
       }
     },
 
