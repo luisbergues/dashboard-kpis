@@ -25,6 +25,14 @@ describe('reglas de bloc', () => {
     expect(rule).toBe(`newData.hasChildren([${required.map((f) => `'${f}'`).join(', ')}])`);
   });
 
+  // Un renombre encolado sin conexion no puede recrear una subtarea borrada.
+  it.each([
+    ['tareas sueltas', (b) => b.loose.$id],
+    ['hitos de proyecto', (b) => b.projects.$key.milestones.$id],
+  ])('subtareas de %s: tienen que quedar completas', (_, node) => {
+    expect(node(rules.bloc.$uid).subs?.$subId?.['.validate']).toBe("newData.hasChildren(['title', 'createdAt'])");
+  });
+
   it('el nodo raiz no da acceso: nadie puede listar ni pisar los blocs ajenos', () => {
     // En RTDB un permiso de arriba cascada hacia abajo y no se puede revocar.
     expect(rules.bloc['.read']).toBeUndefined();

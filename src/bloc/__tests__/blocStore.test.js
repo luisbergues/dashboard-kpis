@@ -78,6 +78,13 @@ describe('createBlocStore', () => {
     ]);
   });
 
+  it('devuelve los ids de lo agregado, en orden', async () => {
+    const ids = await store.addMilestones(null, [{ title: 'uno' }, { title: ' ' }, { title: 'dos' }]);
+    expect(ids).toHaveLength(2);
+    expect(ids.map((id) => written()[`loose/${id}`].title)).toEqual(['uno', 'dos']);
+    expect(await store.addMilestones(null, [])).toEqual([]);
+  });
+
   it('sin nada que agregar no escribe', async () => {
     await store.addMilestones(project, [{ title: ' ' }]);
     await store.addMilestones(project, []);

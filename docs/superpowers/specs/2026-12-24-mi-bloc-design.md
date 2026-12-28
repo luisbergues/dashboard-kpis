@@ -45,8 +45,8 @@ los proyectos dos veces.
 - "Asignado" es coincidencia exacta de ENG con el nombre del perfil, también
   para nester y administrativos, que en My Projects ven todo. Si no, su bloc
   tendría los proyectos de todo el equipo.
-- Un proyecto con datos en el bloc que pasa a Completed, sale de la Sheet o se
-  reasigna aparece en Archivados con el motivo. No se borra nada. Para eso el
+- Un proyecto con datos en el bloc que pasa a Completed o Cancelled, sale de la
+  Sheet o se reasigna aparece en Archivados con el motivo. No se borra nada. Para eso el
   bloc guarda una copia de su nombre e instalación.
 - Si la Sheet no cargó, los proyectos guardados siguen como activos.
 - Urgencia: vencido o hasta 7 días, rojo; hasta 21, ámbar; más, verde.

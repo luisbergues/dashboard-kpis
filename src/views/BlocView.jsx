@@ -1,6 +1,6 @@
 // Mi Bloc: la ventana privada de cada usuario. Lo que hay acá no viaja a
 // ninguna otra vista.
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import ArchiveTab from '../bloc/ArchiveTab';
 import NotesTab from '../bloc/NotesTab';
 import PrioritiesTab from '../bloc/PrioritiesTab';
@@ -10,27 +10,42 @@ import { Notice, Tabs } from '../bloc/controls';
 import { fill } from '../bloc/format';
 import { LostAddContext } from '../bloc/lostAdd';
 import { createNoteMemory } from '../bloc/noteMemory';
+import { trackWrite, useWriteStatus } from '../bloc/pendingWrites';
 import { createSaveGuard } from '../bloc/saveGuard';
 import { createDraftBox } from '../bloc/useAutosave';
+import { useUnloadHold } from '../bloc/unloadGuard';
 import { useBloc } from '../bloc/useBloc';
 import { useLanguage } from '../utils/LanguageContext';
 import './BlocView.css';
 
 const TABS = { priorities: PrioritiesTab, projects: ProjectsTab, notes: NotesTab, archived: ArchiveTab };
 
+// Va con key={uid}: nada de lo que recuerda puede pasar de un usuario a otro.
 export default function BlocView({ data, currentUser, userProfile }) {
   const { t } = useLanguage();
-  const { bloc, ready, error, store } = useBloc(currentUser?.uid);
+  const uid = currentUser?.uid;
+  const { bloc, ready, error, offline, store } = useBloc(uid);
   const [tab, setTab] = useState('priorities');
   const [failure, setFailure] = useState(null);
   const [noteMemory] = useState(createNoteMemory);
   // Apuntes privados sin confirmar, por project.key: sobreviven a salir del proyecto.
   const [privateDrafts] = useState(createDraftBox);
-  const [guard] = useState(() => createSaveGuard(setFailure));
+  const [guard] = useState(() => createSaveGuard(setFailure, (write) => trackWrite(uid, write)));
   // Layout effect: corre antes que las limpiezas de los campos que se desmontan
   // en este mismo render.
   useLayoutEffect(() => { guard.seen(bloc); }, [guard, bloc]);
   const safeStore = useMemo(() => store && guard.wrap(store), [guard, store]);
+
+  // Lo escrito sin confirmar retiene el cierre de la página. El borrador de una
+  // nota que ya no existe no cuenta: no tiene dónde guardarse.
+  const drafting = useSyncExternalStore(noteMemory.drafts.subscribe, () => (
+    noteMemory.drafts.ids().some((id) => bloc.notes[id])
+  ));
+  const draftingPrivate = useSyncExternalStore(privateDrafts.subscribe, () => privateDrafts.ids().length > 0);
+  useUnloadHold(drafting || draftingPrivate);
+
+  const writing = useWriteStatus(uid);
+  const unsaved = writing === 'slow' || (writing === 'pending' && offline);
 
   const { active, archived } = useMemo(() => buildBlocProjects({
     priorityAnalysis: data?.priorityAnalysis,
@@ -52,8 +67,14 @@ export default function BlocView({ data, currentUser, userProfile }) {
     return <div className="bloc-view">{header}<div className="error-state" role="alert">{t('bloc.loadError')}</div></div>;
   }
   if (!ready || !safeStore) {
-    return <div className="bloc-view">{header}<div className="loading-state" role="status">{t('common.loading')}</div></div>;
+    const waiting = [t(offline ? 'bloc.offlineLoading' : 'common.loading'), unsaved && t('bloc.unsaved')].filter(Boolean).join(' ');
+    return <div className="bloc-view">{header}<div className="loading-state" role="status">{waiting}</div></div>;
   }
+
+  // Con lo guardado y no con `active`: archivar el proyecto no borra sus hitos.
+  const milestoneExists = (key, id) => Boolean(
+    (key === 'loose' ? bloc.loose : bloc.projects[key]?.milestones)?.[id],
+  );
 
   const Current = TABS[tab];
   // Por qué no habría proyectos: no es lo mismo no tener que no poder saberlo.
@@ -70,11 +91,22 @@ export default function BlocView({ data, currentUser, userProfile }) {
   return (
     <div className="bloc-view">
       {header}
+      {/* Siempre montada: un lector de pantalla anuncia los cambios de una región
+          que ya estaba. */}
+      <p className={`bloc-status ${unsaved ? 'unsaved' : ''}`} role="status">
+        {(unsaved && t('bloc.unsaved')) || (offline && t('bloc.offline'))}
+      </p>
       {failure && (
         // La key cambia con cada fallo: el role="alert" se vuelve a anunciar.
         <Notice
           key={failure.count}
-          text={[t('bloc.saveError'), ...failure.lost.map((title) => fill(t('bloc.lostAdd'), { title }))].join(' ')}
+          text={[
+            t('bloc.saveError'),
+            ...Object.values(failure.pending).map(({ kind, name }) => (kind === 'note'
+              ? fill(t('bloc.unsavedNote'), { title: name || t('bloc.untitled') })
+              : fill(t('bloc.unsavedPrivate'), { name }))),
+            ...failure.lost.map((title) => fill(t('bloc.lostAdd'), { title })),
+          ].join(' ')}
           onDismiss={() => setFailure(null)}
         />
       )}
@@ -91,6 +123,8 @@ export default function BlocView({ data, currentUser, userProfile }) {
             rows={rows}
             notes={bloc.notes}
             memory={noteMemory}
+            milestoneExists={milestoneExists}
+            author={userProfile?.designerName?.trim() || ''}
             drafts={privateDrafts}
             store={safeStore}
             emptyReason={emptyReason}

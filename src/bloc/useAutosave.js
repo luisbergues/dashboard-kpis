@@ -71,12 +71,18 @@ export function createDraftBox() {
       return () => { listeners.delete(listener); };
     },
     get: (id) => drafts.get(id),
-    edit(id, value) { drafts.set(id, value); },
+    // Los que tienen algo sin confirmar.
+    ids: () => [...drafts.keys()],
+    edit(id, value) {
+      drafts.set(id, value);
+      changed();
+    },
 
     discard(id) {
       drafts.delete(id);
       sent.delete(id);
       failed.delete(id);
+      changed();
     },
 
     send(id, value, stored, write) {
@@ -108,9 +114,11 @@ export function createDraftBox() {
     // Suelta los borradores que ya son iguales a lo guardado. Con una escritura
     // sin confirmar o fallida no: el eco local de RTDB se puede deshacer.
     settle(read, waiting) {
+      const before = drafts.size;
       drafts.forEach((draft, id) => {
         if (!sent.has(id) && !failed.has(id) && !waiting(id) && same(draft, read(id))) drafts.delete(id);
       });
+      if (drafts.size < before) changed();
     },
   };
 }
@@ -134,7 +142,6 @@ export function useDraftAutosave({ box, read, save, delay }) {
     edit(id, value) {
       box.edit(id, value);
       queue.schedule(id, value);
-      redraw();
     },
     flush: queue.flush,
     // Suelta solo el reloj: el borrador queda por si hay que volver atrás.

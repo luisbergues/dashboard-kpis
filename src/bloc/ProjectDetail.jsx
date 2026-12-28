@@ -1,6 +1,8 @@
 // Un proyecto abierto: datos de la Sheet (solo lectura), hitos y apuntes.
-import { useEffect, useRef } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Sparkles } from 'lucide-react';
+import Proposals from './ActionCard';
+import { askMilestones, createAiBox, useAiBox } from './blocAi';
 import { orderMilestones, progress } from './blocModel';
 import { AddForm } from './controls';
 import MilestoneItem from './MilestoneItem';
@@ -13,6 +15,10 @@ export default function ProjectDetail({ project, store, onBack, actions, readOnl
   const { t, language } = useLanguage();
   const backRef = useRef(null);
   useEffect(() => { backRef.current?.focus(); }, []);
+  // Las sugerencias duran lo que el proyecto esté abierto.
+  const [box] = useState(createAiBox);
+  const ai = useAiBox(box, (_, id) => project.milestones.some((m) => m.id === id));
+  const suggestions = ai.get(project.key);
 
   const notes = useDraftAutosave({
     box: drafts,
@@ -29,6 +35,10 @@ export default function ProjectDetail({ project, store, onBack, actions, readOnl
     [t('bloc.field.designer'), project.designer],
     [t('bloc.field.install'), project.install ? formatDisplayDate(project.install, language) : t('bloc.noDate')],
   ];
+
+  const suggest = () => ai.ask(project.key, () => (
+    askMilestones({ project, privateNotes: notes.value(project.key), language })
+  ));
 
   return (
     <div className="bloc-detail">
@@ -68,6 +78,14 @@ export default function ProjectDetail({ project, store, onBack, actions, readOnl
             dateLabel={t('bloc.newDue')}
             onAdd={(title, due) => store.addMilestones(project, [{ title, due }])}
           />
+        )}
+        {!readOnly && (
+          <>
+            <button type="button" className="btn-secondary bloc-ai-button" disabled={suggestions?.status === 'busy'} onClick={suggest}>
+              <Sparkles size={16} aria-hidden="true" /> {t('bloc.ai.suggest')}
+            </button>
+            <Proposals result={suggestions} box={ai} store={store} project={project} />
+          </>
         )}
       </section>
 

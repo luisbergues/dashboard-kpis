@@ -39,15 +39,20 @@ export function createBlocStore(uid) {
   };
 
   return {
+    // Devuelve los ids de lo agregado.
     async addMilestones(project, items) {
       const now = Date.now();
       // Los ids son aleatorios: el orden del lote lo conserva createdAt.
       const added = items
         .map((item) => ({ title: text(item.title), due: text(item.due) }))
         .filter((item) => item.title)
-        .map((item, i) => [milestonePath(project, newId()), { ...item, done: false, createdAt: now + i }]);
-      if (added.length === 0) return;
-      await write({ ...projectInfo(project), ...Object.fromEntries(added) });
+        .map((item, i) => [newId(), { ...item, done: false, createdAt: now + i }]);
+      if (added.length === 0) return [];
+      await write({
+        ...projectInfo(project),
+        ...Object.fromEntries(added.map(([id, item]) => [milestonePath(project, id), item])),
+      });
+      return added.map(([id]) => id);
     },
 
     async patchMilestone(project, id, patch) {

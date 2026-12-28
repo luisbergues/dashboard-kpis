@@ -23,6 +23,11 @@ export const translations = {
       subtitle: "Your private tasks on the projects assigned to you.",
       loadError: "Your pad could not be loaded. Nothing was lost; reload to try again.",
       saveError: "Could not save the change. Check your connection and try again.",
+      unsavedNote: "Unsaved note: \"{title}\".",
+      unsavedPrivate: "Unsaved private notes: {name}.",
+      unsaved: "Your latest changes are not saved yet. Keep the app open until this message goes away.",
+      offline: "No connection. You can keep working, but keep the app open until it comes back.",
+      offlineLoading: "No connection. Your pad will load when it comes back.",
       dismiss: "Dismiss",
       lostAdd: "Not added: \"{title}\".",
       add: "Add",
@@ -64,9 +69,38 @@ export const translations = {
       noteTitle: "Note title",
       noteBody: "Note text",
       notesList: "Note list",
+      backToNotes: "Back to the notes",
       deleteNote: "Delete note",
       markDelivered: "Mark delivered",
       restore: "Back to active",
+      ai: {
+        process: "Turn into actions",
+        suggest: "Suggest milestones",
+        thinking: "The AI is working on it…",
+        nothing: "Nothing to propose.",
+        proposals: "Proposals",
+        addMilestone: "Add milestone",
+        adding: "Adding…",
+        target: "Project",
+        allDay: "all day",
+        openCalendar: "Open in Google Calendar",
+        openGmail: "Open in Gmail",
+        to: "To",
+        noRecipient: "(fill in the address in Gmail)",
+        noSubject: "No subject",
+        kind: {
+          milestone: "Milestone",
+          event: "Event",
+          draft: "Email draft"
+        },
+        error: {
+          busy: "Too many requests in a row. Wait a minute and try again.",
+          unavailable: "The AI is not available right now.",
+          other: "The AI could not get an answer. Try again.",
+          emptyNote: "The note is empty.",
+          tooLong: "There is too much text to handle at once. Split the note (or shorten the private notes) into smaller parts."
+        }
+      },
       tab: {
         priorities: "Priorities",
         projects: "Projects",
@@ -88,6 +122,7 @@ export const translations = {
       reason: {
         delivered: "Delivered",
         completed: "Completed in the schedule",
+        cancelled: "Cancelled",
         unassigned: "No longer assigned to you"
       },
       empty: {
@@ -583,6 +618,11 @@ export const translations = {
       subtitle: "Tus tareas privadas sobre los proyectos que tenés asignados.",
       loadError: "No se pudo cargar tu bloc. No se perdió nada; recargá para intentar de nuevo.",
       saveError: "No se pudo guardar el cambio. Revisá tu conexión e intentá de nuevo.",
+      unsavedNote: "Nota sin guardar: \"{title}\".",
+      unsavedPrivate: "Apuntes privados sin guardar: {name}.",
+      unsaved: "Tus últimos cambios todavía no están guardados. No cierres la app hasta que se vaya este mensaje.",
+      offline: "Sin conexión. Podés seguir trabajando, pero no cierres la app hasta que vuelva.",
+      offlineLoading: "Sin conexión. Tu bloc se va a cargar cuando vuelva.",
       dismiss: "Cerrar aviso",
       lostAdd: "No se agregó: \"{title}\".",
       add: "Agregar",
@@ -624,9 +664,38 @@ export const translations = {
       noteTitle: "Título de la nota",
       noteBody: "Texto de la nota",
       notesList: "Lista de notas",
+      backToNotes: "Volver a las notas",
       deleteNote: "Borrar nota",
       markDelivered: "Marcar entregado",
       restore: "Volver a activos",
+      ai: {
+        process: "Convertir en acciones",
+        suggest: "Sugerir hitos",
+        thinking: "La IA está trabajando…",
+        nothing: "No hay nada para proponer.",
+        proposals: "Propuestas",
+        addMilestone: "Agregar hito",
+        adding: "Agregando…",
+        target: "Proyecto",
+        allDay: "todo el día",
+        openCalendar: "Abrir en Google Calendar",
+        openGmail: "Abrir en Gmail",
+        to: "Para",
+        noRecipient: "(completá la dirección en Gmail)",
+        noSubject: "Sin asunto",
+        kind: {
+          milestone: "Hito",
+          event: "Evento",
+          draft: "Borrador de mail"
+        },
+        error: {
+          busy: "Demasiados pedidos seguidos. Esperá un minuto y probá de nuevo.",
+          unavailable: "La IA no está disponible en este momento.",
+          other: "La IA no pudo responder. Probá de nuevo.",
+          emptyNote: "La nota está vacía.",
+          tooLong: "Hay demasiado texto para procesarlo de una vez. Dividí la nota (o acortá los apuntes) en partes más chicas."
+        }
+      },
       tab: {
         priorities: "Prioridades",
         projects: "Proyectos",
@@ -648,6 +717,7 @@ export const translations = {
       reason: {
         delivered: "Entregado",
         completed: "Completado en el cronograma",
+        cancelled: "Cancelado",
         unassigned: "Ya no está asignado a vos"
       },
       empty: {

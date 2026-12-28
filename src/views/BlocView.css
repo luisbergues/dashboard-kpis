@@ -193,7 +193,10 @@ button.bloc-project:hover { border-color: var(--text-muted); }
 
 .bloc-note-new { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
 .bloc-note-layout { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); align-items: start; gap: var(--spacing-md); }
-.bloc-note-list { min-width: 0; }
+/* La lista tiene su propio scroll: elegir una nota de muy abajo no deja el editor
+   fuera de la pantalla. El padding es para que no se corte el borde del foco. */
+.bloc-note-list { min-width: 0; max-height: 70vh; overflow-y: auto; padding: 4px; margin: -4px; }
+.bloc-note-back { display: none; }
 .bloc-note-item {
   display: flex;
   flex-direction: column;
@@ -228,10 +231,45 @@ button.bloc-project:hover { border-color: var(--text-muted); }
   color: var(--danger-ink);
 }
 
+.bloc-status:not(:empty) {
+  margin-bottom: var(--spacing-md);
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.bloc-status.unsaved { background: var(--warn-soft); color: var(--warn-ink); }
+
+.bloc-note-main { display: flex; flex-direction: column; gap: var(--spacing-sm); min-width: 0; }
+.bloc-ai-button, .bloc-ai-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+.bloc-ai-card { flex-direction: column; }
+.bloc-ai-card > * { max-width: 100%; overflow-wrap: anywhere; }
+.bloc-ai-actions { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); }
+.bloc-ai-actions select { width: auto; max-width: 100%; }
+.bloc-ai-mail { white-space: pre-wrap; max-height: 12em; overflow-y: auto; font-size: 0.85rem; }
+.bloc-ai-error { color: var(--danger-ink); }
+
 @media (max-width: 767px) {
   .bloc-add, .bloc-add.no-date { grid-template-columns: minmax(0, 1fr); }
   .bloc-toolbar > select, .bloc-toolbar > input { width: 100%; }
   .bloc-hint { margin-left: 0; }
   .bloc-row { gap: 6px; padding: 10px 8px; }
+  /* Una cosa por vez: la lista, o la nota abierta con Volver. */
   .bloc-note-layout { grid-template-columns: minmax(0, 1fr); }
+  .bloc-note-list { max-height: none; overflow: visible; }
+  .bloc-note-layout.editing .bloc-note-list,
+  .bloc-note-layout:not(.editing) > .bloc-empty,
+  .bloc-note-new.editing { display: none; }
+  .bloc-note-back { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; min-height: 40px; }
+}
+
+/* Con el dedo las flechas son la única forma de reordenar. */
+@media (max-width: 767px), (pointer: coarse) {
+  .bloc-arrow { width: 40px; height: 40px; }
+}
+@media (pointer: coarse) {
+  /* El arrastre de HTML no funciona al tacto. */
+  .bloc-handle { display: none; }
 }

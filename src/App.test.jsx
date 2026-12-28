@@ -53,6 +53,7 @@ vi.mock('./utils/firebase', () => ({
   runTransaction: vi.fn(),
   onAuthStateChanged: (_auth, cb) => {
     cb(fb.user.current);
+    fb.user.change = cb;
     return () => {};
   },
   signInWithEmailAndPassword: vi.fn(),
@@ -237,5 +238,34 @@ describe('cableado del flujo de tags (App + Pipeline)', () => {
     fb.nodes['project_tags'][SO]['tg-1'].readAt = '2026-08-24T11:00:00.000Z';
     renderApp();
     expect(screen.queryByText(/te taggeó en SO/)).not.toBeInTheDocument();
+  });
+});
+
+describe('cambio directo de usuario en Mi Bloc', () => {
+  it('nada de un usuario queda a la vista del siguiente', async () => {
+    const { update } = await import('./utils/firebase');
+    await import('./views/BlocView');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem('active_tab', 'bloc');
+    // Los dos bloc ya en cache y dos notas con el mismo id: el caso mas exigente.
+    fb.nodes['bloc/u-santi'] = { notes: { n: { title: 'De Santi', body: '', updated: 1 } } };
+    fb.nodes['bloc/u-juli'] = { notes: { n: { title: 'De Juli', body: '', updated: 1 } } };
+    fb.nodes['users/u-juli'] = { email: 'j@example.com', designerName: 'Julieta', role: 'engineer', status: 'approved' };
+    update.mockRejectedValue(new Error('PERMISSION_DENIED'));
+    renderApp();
+    await act(async () => {});
+    fireEvent.click(screen.getByRole('tab', { name: /^Notas/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^De Santi/ }));
+    fireEvent.change(screen.getByRole('textbox', { name: /título de la nota/i }), { target: { value: 'Secreto' } });
+    await act(async () => { fireEvent(window, new Event('pagehide')); });
+    expect(screen.getByRole('alert').textContent).toContain('Secreto');
+
+    await act(async () => { fb.user.change({ uid: 'u-juli', email: 'j@example.com' }); });
+    expect(screen.queryByText(/Secreto/)).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: /^Notas/ }));
+    expect(screen.queryByText(/Secreto/)).toBeNull();
+    expect(screen.getByText('De Juli')).toBeInTheDocument();
+    update.mockResolvedValue(undefined);
+    console.error.mockRestore();
   });
 });

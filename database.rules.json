@@ -217,12 +217,22 @@
           "$id": { ".validate": "newData.hasChildren(['createdAt', 'title', 'body', 'updated'])" }
         },
         "loose": {
-          "$id": { ".validate": "newData.hasChildren(['title', 'createdAt'])" }
+          "$id": {
+            ".validate": "newData.hasChildren(['title', 'createdAt'])",
+            "subs": {
+              "$subId": { ".validate": "newData.hasChildren(['title', 'createdAt'])" }
+            }
+          }
         },
         "projects": {
           "$key": {
             "milestones": {
-              "$id": { ".validate": "newData.hasChildren(['title', 'createdAt'])" }
+              "$id": {
+                ".validate": "newData.hasChildren(['title', 'createdAt'])",
+                "subs": {
+                  "$subId": { ".validate": "newData.hasChildren(['title', 'createdAt'])" }
+                }
+              }
             }
           }
         }

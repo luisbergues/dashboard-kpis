@@ -1,6 +1,10 @@
-// Notas rápidas: lista a un lado y editor con guardado automático.
+// Notas rápidas: lista a un lado y editor con guardado automático. En pantalla
+// angosta se ve uno por vez (clase `editing`, ver BlocView.css).
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import { ArrowLeft, Plus, Sparkles } from 'lucide-react';
+import Proposals from './ActionCard';
+import { askNoteActions, useAiBox } from './blocAi';
 import { DeleteButton } from './controls';
 import { LostAddContext } from './lostAdd';
 import { createNoteMemory } from './noteMemory';
@@ -39,13 +43,16 @@ function Editor({ note, focusTitle, onChange, onDelete }) {
   );
 }
 
-export default function NotesTab({ notes, store, memory }) {
-  const { t } = useLanguage();
+export default function NotesTab({ notes, store, memory, milestoneExists, active = [], author = '' }) {
+  const { t, language } = useLanguage();
   const [own] = useState(createNoteMemory);
   const kept = memory ?? own;
+  const ai = useAiBox(kept.ai, milestoneExists);
   const [selected, setSelected] = useState(kept.selected);
   const [created, setCreated] = useState(null);
   const newRef = useRef(null);
+  const backRef = useRef(null);
+  const itemRefs = useRef({});
   const reportLost = useContext(LostAddContext);
   const draft = useDraftAutosave({
     box: kept.drafts,
@@ -58,6 +65,19 @@ export default function NotesTab({ notes, store, memory }) {
     kept.select(id);
     setSelected(id);
     setCreated(null);
+  };
+
+  // flushSync en estos tres: el foco va a algo que recién con el cambio queda a la
+  // vista. En escritorio Volver no se dibuja, así que el foco sigue en la lista.
+  const openNote = (id) => {
+    flushSync(() => select(id));
+    backRef.current?.focus();
+  };
+
+  const backToList = () => {
+    const id = selected;
+    flushSync(() => select(null));
+    itemRefs.current[id]?.focus();
   };
 
   // Sin esperar `saved`: sin conexión no resuelve nunca. Si falla, avisa el
@@ -80,22 +100,31 @@ export default function NotesTab({ notes, store, memory }) {
   // para no perder lo último escrito si el borrado se rechaza.
   const remove = (id) => {
     draft.cancel(id);
-    select(null);
+    flushSync(() => select(null));
     store.removeNote(id).then((ok) => { if (ok !== false) kept.drafts.discard(id); }, () => {});
     newRef.current?.focus();
+  };
+
+  // Va el texto que se ve, aunque todavía no esté guardado. No toca la nota.
+  const processNote = (id, { title, body }) => {
+    const text = [title, body].map((part) => part.trim()).filter(Boolean).join('\n\n');
+    if (!text) ai.fail(id, 'emptyNote');
+    else ai.ask(id, () => askNoteActions({ text, projects: active, author, language }));
   };
 
   const list = Object.entries(notes)
     .sort(([, a], [, b]) => (b.updated || 0) - (a.updated || 0));
   const open = notes[selected] ? draft.value(selected) : null;
+  const result = ai.get(selected);
+  const editing = open ? 'editing' : '';
 
   return (
     <>
-      <button type="button" ref={newRef} className="btn-primary bloc-note-new" onClick={add}>
+      <button type="button" ref={newRef} className={`btn-primary bloc-note-new ${editing}`} onClick={add}>
         <Plus size={16} aria-hidden="true" /> {t('bloc.newNote')}
       </button>
       {list.length === 0 ? <p className="bloc-empty">{t('bloc.empty.notes')}</p> : (
-        <div className="bloc-note-layout">
+        <div className={`bloc-note-layout ${editing}`}>
           <ul className="bloc-list bloc-note-list" aria-label={t('bloc.notesList')}>
             {list.map(([id]) => {
               const note = draft.value(id);
@@ -103,9 +132,10 @@ export default function NotesTab({ notes, store, memory }) {
                 <li key={id}>
                   <button
                     type="button"
+                    ref={(node) => { itemRefs.current[id] = node; }}
                     className="bloc-note-item"
                     aria-current={id === selected ? 'true' : undefined}
-                    onClick={() => select(id)}
+                    onClick={() => openNote(id)}
                   >
                     <strong>{note.title.trim() || t('bloc.untitled')}</strong>
                     <span>{note.body}</span>
@@ -115,14 +145,28 @@ export default function NotesTab({ notes, store, memory }) {
             })}
           </ul>
           {open ? (
-            // La key reinicia el botón de borrar armado al cambiar de nota.
-            <Editor
-              key={selected}
-              note={open}
-              focusTitle={created === selected}
-              onChange={(value) => draft.edit(selected, value)}
-              onDelete={() => remove(selected)}
-            />
+            <div className="bloc-note-main">
+              <button type="button" ref={backRef} className="btn-secondary btn-sm bloc-note-back" onClick={backToList}>
+                <ArrowLeft size={16} aria-hidden="true" /> {t('bloc.backToNotes')}
+              </button>
+              {/* La key reinicia el botón de borrar armado al cambiar de nota. */}
+              <Editor
+                key={selected}
+                note={open}
+                focusTitle={created === selected}
+                onChange={(value) => draft.edit(selected, value)}
+                onDelete={() => remove(selected)}
+              />
+              <button
+                type="button"
+                className="btn-secondary bloc-ai-button"
+                disabled={result?.status === 'busy'}
+                onClick={() => processNote(selected, open)}
+              >
+                <Sparkles size={16} aria-hidden="true" /> {t('bloc.ai.process')}
+              </button>
+              <Proposals result={result} box={ai} store={store} projects={active} />
+            </div>
           ) : <p className="bloc-empty">{t('bloc.empty.noteSelected')}</p>}
         </div>
       )}

@@ -700,7 +700,7 @@ function App() {
         return isDesigner ? null : <MyProjectsView data={mergedData} currentUser={currentUser} userProfile={userProfile} setActiveTab={setActiveTab} setFocusedProjectSo={setFocusedProjectSo} focusedProjectSo={focusedProjectSo} clearFocusedProjectSo={() => setFocusedProjectSo(null)} focusedNoteRef={focusedNoteRef} setFocusedNoteRef={setFocusedNoteRef} clearFocusedNoteRef={() => setFocusedNoteRef(null)} engineerDirectory={engineerDirectory} unreadForMe={unreadForMe} tagsByNote={tagsByNote} markTagRead={markTagRead} />;
       case 'pipeline': return <PipelineView data={mergedData} currentUser={currentUser} userProfile={userProfile} focusedProjectSo={focusedProjectSo} clearFocusedProjectSo={() => setFocusedProjectSo(null)} focusedNoteRef={focusedNoteRef} clearFocusedNoteRef={() => setFocusedNoteRef(null)} engineerDirectory={engineerDirectory} unreadByProject={unreadByProject} tagsByNote={tagsByNote} />;
       case 'bloc':
-        return isDesigner ? null : <BlocView data={mergedData} currentUser={currentUser} userProfile={userProfile} />;
+        return isDesigner ? null : <BlocView key={currentUser?.uid} data={mergedData} currentUser={currentUser} userProfile={userProfile} />;
       case 'materials':
         return isDesigner ? null : <MaterialsView data={mergedData} />;
       case 'quality': 

@@ -15,8 +15,12 @@ vi.mock('../../utils/firebase', () => ({
 }));
 
 import { useBloc } from '../useBloc';
+import { createDemoDb } from '../../utils/demoDb';
 
 const emit = (sub, value) => act(() => sub.next({ val: () => value }));
+// Los del bloc; la conexion va aparte (.info es local, no baja datos).
+const blocSubs = () => fb.subs.filter((s) => s.path.startsWith('bloc/'));
+const connection = () => fb.subs.find((s) => s.path === '.info/connected');
 const empty = { projects: {}, loose: {}, notes: {} };
 const data = { loose: { a: { title: 'mia' } } };
 
@@ -39,15 +43,15 @@ describe('useBloc', () => {
     const { result, rerender } = setup('u1');
     expect(result.current.ready).toBe(false);
     expect(result.current.bloc).toEqual(empty);
-    emit(fb.subs[0], data);
+    emit(blocSubs()[0], data);
     rerender({ id: 'u1' });
-    expect(fb.subs.map((s) => s.path)).toEqual(['bloc/u1']);
+    expect(blocSubs().map((s) => s.path)).toEqual(['bloc/u1']);
     expect(result.current).toMatchObject({ ready: true, error: null, bloc: { ...empty, ...data } });
   });
 
   it('un bloc vacio queda listo', () => {
     const { result } = setup('u1');
-    emit(fb.subs[0], null);
+    emit(blocSubs()[0], null);
     expect(result.current.ready).toBe(true);
     expect(result.current.bloc).toEqual(empty);
   });
@@ -55,7 +59,7 @@ describe('useBloc', () => {
   it('el store es el mismo mientras no cambie el uid', () => {
     const { result, rerender } = setup('u1');
     const first = result.current.store;
-    emit(fb.subs[0], data);
+    emit(blocSubs()[0], data);
     rerender({ id: 'u1' });
     expect(result.current.store).toBe(first);
     rerender({ id: 'u2' });
@@ -64,19 +68,19 @@ describe('useBloc', () => {
 
   it('cambiar de uid vacia los datos en el primer render y se desuscribe', () => {
     const { rerender, renders } = setup('u1');
-    emit(fb.subs[0], data);
+    emit(blocSubs()[0], data);
     rerender({ id: 'u2' });
     for (const r of renders.filter((x) => x.id === 'u2')) {
       expect(r.bloc).toEqual(empty);
       expect(r.ready).toBe(false);
     }
-    expect(fb.subs[0].off).toHaveBeenCalled();
-    expect(fb.subs[1].path).toBe('bloc/u2');
+    expect(blocSubs()[0].off).toHaveBeenCalled();
+    expect(blocSubs()[1].path).toBe('bloc/u2');
   });
 
   it('volver a entrar con el mismo uid espera el snapshot nuevo', () => {
     const { result, rerender } = setup('u1');
-    emit(fb.subs[0], data);
+    emit(blocSubs()[0], data);
     rerender({ id: null });
     expect(result.current.bloc).toEqual(empty);
     rerender({ id: 'u1' });
@@ -94,7 +98,7 @@ describe('useBloc', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const { result } = setup('u1');
     const denied = new Error('PERMISSION_DENIED');
-    act(() => fb.subs[0].fail(denied));
+    act(() => blocSubs()[0].fail(denied));
     expect(result.current).toMatchObject({ ready: true, error: denied, bloc: empty });
     vi.restoreAllMocks();
   });
@@ -106,5 +110,45 @@ describe('useBloc', () => {
     expect(result.current.error).toBeInstanceOf(Error);
     expect(result.current.bloc).toEqual(empty);
     expect(fb.subs).toHaveLength(0);
+  });
+});
+
+describe('conexion', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+  const wait = (ms) => act(() => { vi.advanceTimersByTime(ms); });
+
+  it('el false inicial no cuenta; sostenido 3 s si, y al volver se va en seguida', () => {
+    const { result } = setup('u1');
+    emit(connection(), false);
+    wait(2999);
+    expect(result.current.offline).toBe(false);
+    emit(connection(), true);
+    wait(5000);
+    expect(result.current.offline).toBe(false);
+    emit(connection(), false);
+    wait(3000);
+    expect(result.current.offline).toBe(true);
+    emit(connection(), true);
+    expect(result.current.offline).toBe(false);
+  });
+
+  it('null es "no se sabe", como en la base del modo demo', () => {
+    const { result } = setup('u1');
+    emit(connection(), null);
+    wait(10000);
+    expect(result.current.offline).toBe(false);
+    const demo = createDemoDb();
+    const seen = vi.fn();
+    demo.onValue(demo.ref(demo.db, '.info/connected'), (s) => seen(s.val()));
+    expect(seen.mock.calls).toEqual([[null]]);
+  });
+
+  it('se desuscribe y corta el reloj al salir', () => {
+    const { unmount } = setup('u1');
+    emit(connection(), false);
+    unmount();
+    expect(connection().off).toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

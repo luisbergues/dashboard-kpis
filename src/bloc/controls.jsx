@@ -2,7 +2,13 @@
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { LostAddContext } from './lostAdd';
+import { useUnloadHold } from './unloadGuard';
 import { useLanguage } from '../utils/LanguageContext';
+
+const worthSaving = (draft, value, allowEmpty) => {
+  const next = draft?.trim();
+  return draft !== null && next !== value && Boolean(next || allowEmpty);
+};
 
 // Guarda el borrador si hay algo que guardar. Se puede llamar dos veces: la
 // segunda ya no encuentra borrador.
@@ -10,9 +16,8 @@ function flush(box) {
   const { draft, node, value, onSave, allowEmpty } = box;
   box.draft = null;
   // Una fecha a medio borrar informa '' y borraría la guardada.
-  if (draft === null || node?.validity?.badInput) return;
-  const next = draft.trim();
-  if (next !== value && (next || allowEmpty)) onSave(next);
+  if (node?.validity?.badInput) return;
+  if (worthSaving(draft, value, allowEmpty)) onSave(draft.trim());
 }
 
 /**
@@ -27,6 +32,7 @@ export function InlineField({ value, onSave, allowEmpty, ...props }) {
   const [draft, setDraft] = useState(null);
   // Copia de lo último renderizado, para poder guardar ya desmontado.
   const latest = useRef({ draft: null });
+  useUnloadHold(worthSaving(draft, value, allowEmpty));
 
   useLayoutEffect(() => {
     Object.assign(latest.current, { value, onSave, allowEmpty });

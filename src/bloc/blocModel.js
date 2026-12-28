@@ -45,16 +45,19 @@ function toIsoDate(raw) {
 const compareDates = (a, b) => (a && b ? a.localeCompare(b) : Number(!a) - Number(!b));
 const byInstall = (a, b) => compareDates(a.install, b.install) || a.name.localeCompare(b.name);
 
-const isCompleted = (row) => lower(row?.status) === 'completed';
+// Estados de la Sheet que cierran un proyecto. El valor es también el motivo
+// que muestra Archivados (`bloc.reason.*`); '' si el proyecto sigue abierto.
+const CLOSED_STATUSES = ['completed', 'cancelled'];
+const closedStatus = (row) => CLOSED_STATUSES.find((s) => s === lower(row?.status)) || '';
 
 // SO -> fila de la Sheet de los proyectos propios. Si el SO está repetido gana
-// la primera fila sin completar, para no archivar un trabajo todavía abierto.
+// la primera fila sin cerrar, para no archivar un trabajo todavía abierto.
 function assignedRows(priorityAnalysis, designer) {
   const rows = new Map();
   for (const row of priorityAnalysis) {
     const key = sanitizeFirebaseKey(row?.so);
     if (!key || lower(row.eng) !== designer) continue;
-    if (!rows.has(key) || (isCompleted(rows.get(key)) && !isCompleted(row))) rows.set(key, row);
+    if (!rows.has(key) || (closedStatus(rows.get(key)) && !closedStatus(row))) rows.set(key, row);
   }
   return rows;
 }
@@ -88,12 +91,12 @@ export function buildBlocProjects({ priorityAnalysis, bloc, designerName }) {
     const hasData = project.delivered || Boolean(text(project.privateNotes)) || project.milestones.length > 0;
     // Con la Sheet sin cargar no se puede afirmar que algo dejó de estar asignado.
     const unassigned = !row && sheet.length > 0;
-    const completed = isCompleted(row);
+    const closed = closedStatus(row);
 
-    if (!hasData && (!row || completed)) continue;
+    if (!hasData && (!row || closed)) continue;
 
     if (project.delivered) project.archivedReason = 'delivered';
-    else if (completed) project.archivedReason = 'completed';
+    else if (closed) project.archivedReason = closed;
     else if (unassigned) project.archivedReason = 'unassigned';
 
     (project.archivedReason ? archived : active).push(project);

@@ -80,6 +80,20 @@ describe('buildBlocProjects', () => {
     expect(archived.map((p) => [p.key, p.archivedReason])).toEqual([['1', 'completed'], ['2', 'completed']]);
   });
 
+  it('cancelled con datos va a archived con su motivo; sin datos no aparece', () => {
+    const bloc = { projects: { 1: { milestones: { m: ms('x') } }, 3: { delivered: true, deliveredAt: 5 } } };
+    const rows = ['1', '2', '3'].map((so) => row(so, { status: ' Cancelled' }));
+    const { active, archived } = build(rows, bloc);
+    expect(active).toEqual([]);
+    expect(archived.map((p) => [p.key, p.archivedReason])).toEqual([['3', 'delivered'], ['1', 'cancelled']]);
+  });
+
+  it('SO repetido: la fila activa gana a la Cancelled', () => {
+    const { active, archived } = build([row('1', { status: 'Cancelled' }), row('1')]);
+    expect(keys(active)).toEqual(['1']);
+    expect(archived).toEqual([]);
+  });
+
   it('delivered gana sobre completed y sobre unassigned', () => {
     const bloc = { projects: { 1: { delivered: true, deliveredAt: 5 }, 2: { delivered: true, deliveredAt: 9 } } };
     const { active, archived } = build([row('1', { status: 'Completed' })], bloc);
