@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESS - JL Closets</title>
+    <style>
+        /* === GENERAL STYLES === */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            font-size: 13px;
+        }
+        .page-container {
+            background-color: #fff;
+            width: 100%;
+            max-width: 850px;
+            padding: 25px 30px;
+            box-sizing: border-box;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* === SIMULATED LOGO === */
+        .logo-container {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #a89058;
+        }
+        .logo-title {
+            font-size: 32px;
+            font-family: "Times New Roman", Times, serif;
+            letter-spacing: 4px;
+            margin: 2px 0;
+        }
+        .logo-sub {
+            font-size: 14px;
+            font-style: italic;
+            font-family: "Times New Roman", Times, serif;
+        }
+
+        /* === HEADER === */
+        .header-grid {
+            display: grid;
+            grid-template-columns: 80px 1fr 80px 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .header-label { font-weight: bold; }
+        input[type="text"], select {
+            width: 100%;
+            padding: 4px;
+            border: 1px solid #ccc;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+        .manual-input { border: 1px dashed #999; background: #fafafa; }
+        
+        /* === COLORS === */
+        .color-list-container {
+            grid-column: span 4;
+            margin-bottom: 8px;
+        }
+        .color-item {
+            display: flex;
+            align-items: center;
+            margin-top: 4px;
+        }
+        .color-item span { width: 250px; font-weight: bold; }
+        .color-item input[type="text"] { flex: 1; border: 1px dashed #ccc; border-bottom: 1px solid #000; }
+
+        /* === DRAWERS SECTION (OVALS) === */
+        .section-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            text-decoration: underline;
+            margin: 8px 0 6px 0;
+            text-transform: uppercase;
+        }
+        .drawers-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            text-align: center;
+            border: 1px solid #000;
+            margin-bottom: 10px;
+        }
+        .ds-header { font-weight: bold; border-bottom: 1px solid #000; padding: 4px; }
+        .ds-col { border-right: 1px solid #000; padding: 6px 0; }
+        .ds-col:last-child { border-right: none; }
+        
+        .oval-btn {
+            display: inline-block;
+            padding: 2px 10px;
+            margin: 3px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+        .oval-btn.selected {
+            border: 1.5px solid #000;
+            border-radius: 50% / 100%;
+        }
+
+        /* === CAMBIOS APLICADOS: Reducción de letra para HANDLES === */
+        .handles-col .oval-btn {
+            font-size: 10px !important;
+            padding: 1px 5px;
+            margin: 1px;
+            line-height: 1.1;
+        }
+
+        /* === TABLES === */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            text-align: center;
+            table-layout: fixed;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 4px;
+            word-wrap: break-word;
+        }
+        th { font-size: 12px; }
+        .table-input {
+            width: 100%;
+            box-sizing: border-box;
+            border: none !important;
+            background: transparent;
+            text-align: center;
+            font-size: 13px;
+        }
+        .input-group { 
+            display: flex; 
+            flex-direction: row;
+            align-items: center; 
+            justify-content: center; 
+            gap: 2px; 
+            white-space: nowrap; 
+        }
+        .input-group input[type="text"] { 
+            text-align: center; 
+            border: 1px dashed #ccc; 
+            padding: 2px;
+        }
+        
+        /* Asegurando que se vea la dimensión del medio */
+        .front-input { width: 45px !important; }
+        .box-input { width: 45px !important; }
+
+        .fixed-text { font-weight: bold; margin: 0 2px; font-size: 12px; }
+        .auto-calc { font-weight: bold; color: #333; min-width: 20px; display: inline-block; }
+
+        /* Rod Magic Input */
+        .rod-container { position: relative; display: flex; justify-content: center; align-items: center; height: 25px; cursor: pointer; }
+        .rod-input { width: 50px !important; text-align: center; border: 1px dashed #ccc; position: absolute; z-index: 2; }
+        .rod-res { font-weight: bold; font-size: 14px; position: absolute; z-index: 1; display: none; }
+
+        /* === BUTTONS & SAVE SYSTEM === */
+        .btn {
+            background: #e0e0e0;
+            border: 1px solid #999;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+        .btn-del {
+            background: transparent;
+            border: none;
+            color: #cc0000;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .save-btn-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .btn-save {
+            background-color: #28a745;
+            color: white;
+            border: 1px solid #1e7e34;
+            font-size: 14px;
+            padding: 10px 15px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+        .btn-save:hover { background-color: #218838; }
+
+        /* === MISC NOTES (ESS) === */
+        .misc-container { margin-top: 10px; }
+        .misc-selectors { display: flex; gap: 10px; margin-top: 5px; align-items: center; }
+        
+        /* Ajustando espaciado normal (pantalla) para ser un poco mas compacto */
+        .misc-list { margin-top: 5px; padding-left: 15px; font-size: 13px; list-style-type: none; }
+        .misc-list li { margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px dashed #ddd; }
+        
+        .ess-edit-title {
+            font-weight: bold;
+            font-size: 14px;
+            border: 1px dashed #ccc;
+            background: transparent;
+            width: 100%;
+            margin-bottom: 2px;
+            padding: 2px;
+            box-sizing: border-box;
+            display: block;
+        }
+        
+        /* Contenedor en 2 columnas para ESS */
+        .ess-spec-container {
+            column-count: 2;
+            column-gap: 20px;
+            column-rule: 1px solid #ccc;
+            margin-top: 2px;
+        }
+
+        .ess-spec-line {
+            display: flex;
+            align-items: center;
+            line-height: 1.3;
+            margin-top: 2px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        
+        .inline-num, .inline-text {
+            display: inline-block;
+            text-align: center;
+            font-size: 13px;
+            border: 1px dashed #007bff;
+            background: #f0f8ff;
+            font-weight: bold;
+            color: #000;
+            padding: 0 4px;
+            border-radius: 3px;
+            margin: 0 2px;
+            min-width: 15px;
+            outline: none;
+        }
+
+        .inline-details {
+            border: 1px dashed #28a745;
+            background: #f4fff4;
+            min-width: 120px;
+            text-align: left;
+            font-weight: normal;
+        }
+        .inline-details:empty:before {
+            content: "Enter details...";
+            color: #888;
+            font-style: italic;
+        }
+
+        .type-select {
+            width: 100%;
+            border: none !important;
+            border-bottom: 1px dashed #ccc !important;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 4px;
+            color: #444;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* === PRINT SETTINGS === */
+        @page { 
+            size: letter portrait; 
+            margin: 0.15in; 
+        }
+        @media print {
+            body { 
+                background: #fff; 
+                padding: 0; 
+                margin: 0; 
+                zoom: 0.88; /* RESTAURADO A TAMAÑO NORMAL/GRANDE (0.88) */
+                -webkit-print-color-adjust: exact;
+            } 
+            .page-container {
+                box-shadow: none; 
+                padding: 0; 
+                width: 100%; 
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+            .no-print { display: none !important; }
+            
+            /* TABLAS TAMAÑO GRANDE COMO ORIGINAL */
+            table { 
+                width: 100% !important; 
+                max-width: 100% !important; 
+                table-layout: fixed !important; 
+                margin-bottom: 8px !important;
+            }
+            th, td { 
+                padding: 4px !important; 
+                font-size: 14px !important;
+                box-sizing: border-box !important;
+                overflow: hidden;
+            }
+            th { font-size: 12px !important; }
+            
+            input[type="text"], select { 
+                border: none !important; 
+                appearance: none; 
+                -webkit-appearance: none; 
+                background: transparent; 
+                font-size: 14px !important;
+                padding: 0 !important;
+            }
+            select::-ms-expand { display: none; }
+            .color-item input[type="text"] { border-bottom: 1px solid #000 !important; }
+            
+            .header-grid {
+                grid-template-columns: 80px 1fr 80px 1fr !important; 
+                margin-bottom: 8px !important;
+            }
+
+            .front-input, .box-input { width: 42px !important; font-size: 14px !important; }
+            .fixed-text { font-size: 12px !important; margin: 0 1px !important; }
+            .rod-input { display: none !important; }
+            .rod-res { display: block !important; position: static !important; font-size: 14px !important;}
+            .type-select { border: none !important; font-size: 12px !important; color: #000 !important; text-align-last: center; margin-bottom: 0 !important;}
+
+            /* ==============================================================
+               MODIFICACIÓN ESPECIAL SÓLO PARA "MISCELLANEOUS" EN IMPRESIÓN
+               Para que no ocupe tanto espacio y quepa en la misma hoja 
+               ============================================================== */
+            .misc-container { margin-top: 10px !important; }
+            .misc-list { margin-top: 5px !important; padding-left: 10px !important; }
+            .misc-list li { margin-bottom: 5px !important; padding-bottom: 3px !important; border-bottom: 1px solid #eee !important; }
+            
+            .ess-edit-title { border: none !important; margin: 0 !important; padding: 0 !important; font-size: 14px !important; font-weight: bold; color: #000 !important; }
+            
+            .ess-spec-container { margin-top: 2px !important; column-gap: 15px !important; }
+            .ess-spec-line { line-height: 1.3 !important; margin-top: 2px !important; }
+            
+            .inline-num, .inline-text { border: none !important; background: transparent !important; margin: 0 !important; padding: 0 3px !important; font-size: 13px !important; color: #000 !important;}
+            
+            /* Ocultar "Enter details..." en impresion si no fue llenado */
+            .inline-details:empty:before { content: "" !important; display: none !important; }
+            .inline-details:empty { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<datalist id="rodsDataList"><option value="Oval Rods (Richelieu)"></option><option value="Elite Round Rods (Hafele)"></option><option value="Round Leather Elite Closet rod"></option></datalist>
+<datalist id="handlesDataList"><option value="Bar Pull"></option><option value="Classic Round Knob"></option><option value="Classic Square Knob"></option><option value="Elite Modern Handle 5&quot;"></option><option value="Elite Modern Handle 10&quot;"></option><option value="Elite Modern Dropped Handle"></option><option value="Finger Pull 3&quot;"></option><option value="Finger Pull 9&quot;"></option><option value="TAG-Handle Classic"></option><option value="TAG- Handle Mid Century"></option><option value="TAG-Dropped Handle Mid Century"></option><option value="TAG-Modern"></option><option value="Handle Leather 5&quot;"></option></datalist>
+
+<!-- DOWNLOAD HTML BUTTON -->
+<div class="save-btn-container no-print">
+    <button class="btn btn-save" onclick="downloadFilledHTML()">💾 Save &amp; Download File</button>
+</div>
+
+<div class="page-container">
+    <!-- Logo -->
+    <div class="logo-container">
+        <div style="font-size: 20px; font-family: 'Times New Roman', serif;">⚜</div>
+        <div class="logo-title">JL CLOSETS</div>
+        <div style="font-size: 20px; font-family: 'Times New Roman', serif; margin-top:-10px;">⚜</div>
+        <div class="logo-sub">Est. 1991</div>
+    </div>
+
+    <!-- Header -->
+    <div class="header-grid">
+        <div class="header-label">JOB NAME:</div>
+        <div><input type="text" id="jobNameInput" class="manual-input" placeholder="Enter Job Name..." oninput="updateTitle()" value=""></div>
+        
+        <div class="header-label">DESIGNER:</div>
+        <div>
+            <select id="designerSelect">
+                <option value="" selected="selected">-- Select Designer --</option>
+            <option value="Blerta Veseli">Blerta Veseli</option><option value="Caryn Henslovitz">Caryn Henslovitz</option><option value="Delfina Breton">Delfina Breton</option><option value="Malanie Dalfrey">Malanie Dalfrey</option><option value="Melissa Ann Barker">Melissa Ann Barker</option><option value="Russell C. Reiner">Russell C. Reiner</option><option value="Sarah Elizabeth Manev">Sarah Elizabeth Manev</option></select>
+        </div>
+
+        <div class="header-label">ROOM(S):</div>
+        <div><input type="text" class="manual-input" placeholder="Enter Room(s)..." value=""></div>
+
+        <div class="header-label">ENGINEER:</div>
+        <div><input type="text" class="manual-input" placeholder="Enter Engineer..." value=""></div>
+        
+        <div class="header-label">COLOR:</div>
+        <div style="grid-column: span 3;">
+            <select id="colorSelect" class="no-print" onchange="addColor()">
+                <option value="" selected="selected">-- Select a Color to add --</option>
+            <option value="MANUAL ENTRY">+ Add Custom Color...</option><option value="AGT 3771 Alaska Oak">AGT 3771 Alaska Oak</option><option value="AGT 3771 Light Walnut">AGT 3771 Light Walnut</option><option value="AGT 3771 Wenge">AGT 3771 Wenge</option><option value="Arctic White">Arctic White</option><option value="Beige Oak Textured">Beige Oak Textured</option><option value="Bilbao">Bilbao</option><option value="Blackwood">Blackwood</option><option value="Blanca Elme">Blanca Elme</option><option value="Bleached Linen">Bleached Linen</option><option value="Bleached White Textured">Bleached White Textured</option><option value="Campania Elme">Campania Elme</option><option value="Canvas">Canvas</option><option value="Chinchilla Grey">Chinchilla Grey</option><option value="Chino">Chino</option><option value="Dark Gray Flat">Dark Gray Flat</option><option value="Dark Gray Super Matte">Dark Gray Super Matte</option><option value="Dark Gray Textured">Dark Gray Textured</option><option value="Dosha">Dosha</option><option value="Espresso Baviera">Espresso Baviera</option><option value="Espresso Textured">Espresso Textured</option><option value="Evening Elme">Evening Elme</option><option value="Feathered Linen">Feathered Linen</option><option value="Frequency">Frequency</option><option value="Glacial Gloss">Glacial Gloss</option><option value="Gray Cloth">Gray Cloth</option><option value="Gray Textured">Gray Textured</option><option value="Grey Textile F417 St10">Grey Textile F417 St10</option><option value="Iron Gray Linen">Iron Gray Linen</option><option value="Kindle">Kindle</option><option value="Latte Super Matte">Latte Super Matte</option><option value="Light Gray Flat">Light Gray Flat</option><option value="Light Gray Super Matte">Light Gray Super Matte</option><option value="Light Oak Textured">Light Oak Textured</option><option value="Light Select Walnut">Light Select Walnut</option><option value="Light Walnut">Light Walnut</option><option value="Mirror Gloss White">Mirror Gloss White</option><option value="Moscotto Elme C096/C096">Moscotto Elme C096/C096</option><option value="Natura">Natura</option><option value="Onyx">Onyx</option><option value="Poppy">Poppy</option><option value="Quietude">Quietude</option><option value="Roble Aurora">Roble Aurora</option><option value="Sand Linen">Sand Linen</option><option value="Sheer Linen">Sheer Linen</option><option value="Silver Drift Textured">Silver Drift Textured</option><option value="Slate Grey Ultra Matte">Slate Grey Ultra Matte</option><option value="Smoked Gray Textured">Smoked Gray Textured</option><option value="Snow White (10ft)">Snow White (10ft)</option><option value="Snow White (Textured)">Snow White (Textured)</option><option value="Stormy Grey Matte">Stormy Grey Matte</option><option value="Striped Gray">Striped Gray</option><option value="Sunny Elme">Sunny Elme</option><option value="Taupe Gloss">Taupe Gloss</option><option value="Ultrapan Promo Utaupia Gloss">Ultrapan Promo Utaupia Gloss</option><option value="Ultrapan Promo White Gloss">Ultrapan Promo White Gloss</option><option value="Wall Moulding Alaska Oak">Wall Moulding Alaska Oak</option><option value="Wall Moulding Light Walnut">Wall Moulding Light Walnut</option><option value="Wall Moulding Wenge">Wall Moulding Wenge</option><option value="Walnut">Walnut</option><option value="Wheat Wood Textured">Wheat Wood Textured</option><option value="White Classic 300">White Classic 300</option><option value="Willow Grey">Willow Grey</option><option value="Winter White">Winter White</option></select>
+        </div>
+    </div>
+    
+    <!-- Dynamic Color List -->
+    <div class="color-list-container" id="colorListOutput">
+
+</div>
+
+    <!-- Drawers Section (Ovals) -->
+    <div class="section-title">DRAWERS</div>
+    <div class="drawers-selector">
+        <div class="ds-col">
+            <div class="ds-header">FRONTS</div>
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">SLAB</span><br>
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">THERMOFOIL</span>
+        </div>
+        <div class="ds-col">
+            <div class="ds-header">BOX</div>
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">PRFV</span><br>
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">DOVETAIL</span>
+        </div>
+        <div class="ds-col">
+            <div class="ds-header">SLIDES</div>
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">SOFT CLOSE</span> 
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">UNDERMOUNT</span><br>
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">SIDE MOUNT</span>
+        </div>
+        <div class="ds-col handles-col">
+            <div class="ds-header">HANDLES</div>
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">STD. B. NICKEL</span> 
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">NONE</span><br>
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">STD. CHROME</span> 
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">CUSTOMER OWN</span><br>
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">STD. M. BLACK</span> 
+            <span class="oval-btn" onclick="this.classList.toggle('selected')">SPECIAL</span>
+        </div>
+    </div>
+
+    <!-- Drawers Table -->
+    <table id="drawersTable">
+        <thead>
+            <tr>
+                <th style="width: 22%;">FRONT (H x W)</th>
+                <th style="width: 6%;">QTY.</th>
+                <th style="width: 11%;">OPEN.</th>
+                <th style="width: 27%;">BOX (W x D x H)</th>
+                <th style="width: 10%;">ROOM</th>
+                <th style="width: 20%;">SPECIAL HANDLES</th>
+                <th class="no-print" style="width: 4%;">🗑️</th>
+            </tr>
+        </thead>
+        <tbody id="drawersBody">
+        
+        
+        
+</tbody>
+    </table>
+    <!-- Botones de Acción para Drawers -->
+    <div style="display: flex; gap: 10px;">
+        <button class="btn no-print" onclick="addDrawerRow()">+ Add Drawer Row</button>
+        <button class="btn no-print" onclick="sortDrawers()">⬇ Sort Drawers</button>
+    </div>
+
+    <!-- Rods Table -->
+    <table id="rodsTable" style="margin-top: 10px;">
+        <thead>
+            <tr>
+                <th style="width: 30%;">RODS</th>
+                <th style="width: 10%;">QTY.</th>
+                <th style="width: 20%;">SIZE (Auto -1/4")</th>
+                <th style="width: 36%;">NOTES</th>
+                <th class="no-print" style="width: 4%;">🗑️</th>
+            </tr>
+        </thead>
+        <tbody id="rodsBody">
+</tbody>
+    </table>
+    <button class="btn no-print" onclick="addRodRow()">+ Add Rod Row</button>
+
+    <!-- MISC NOTES (ESS) -->
+    <div class="misc-container">
+        <div class="header-label">ADD MISCELLANEOUS NOTES / ESS:</div>
+        <div class="misc-selectors no-print">
+            <select id="miscCategory" style="flex: 1;" onchange="populateSubNotes()">
+                <option value="" selected="selected">-- Select a Category --</option>
+            <option value="MANUAL ENTRY">MANUAL ENTRY</option><option value="ROOM ENTRY">ROOM ENTRY</option><option value="1 1/2&quot; COUNTERTOP">1 1/2" COUNTERTOP</option><option value="ACCENT MIDDLE SHELF">ACCENT MIDDLE SHELF</option><option value="ACCENT SHELVES">ACCENT SHELVES</option><option value="ACCENT TOP LIGHTED SHELVES">ACCENT TOP LIGHTED SHELVES</option><option value="ACCENT TOP SHELF">ACCENT TOP SHELF</option><option value="BASE MOLDING">BASE MOLDING</option><option value="BELT Board">BELT Board</option><option value="BELT HOOK">BELT HOOK</option><option value="BELT RACK">BELT RACK</option><option value="BELT TRAY">BELT TRAY</option><option value="BENCH TOP">BENCH TOP</option><option value="BENCHTOP">BENCHTOP</option><option value="BINNING STRIPS">BINNING STRIPS</option><option value="BINNING STRIPS + 1/4&quot; MELAMINE DIVIDER">BINNING STRIPS + 1/4" MELAMINE DIVIDER</option><option value="BOTTOM MOLDING">BOTTOM MOLDING</option><option value="BROOM HOLDER">BROOM HOLDER</option><option value="BRUSHY CREEK COUNTERTOP">BRUSHY CREEK COUNTERTOP</option><option value="C-TOP">C-TOP</option><option value="C-TOP QUARTZ">C-TOP QUARTZ</option><option value="CABINET UNDERSIDE COVER">CABINET UNDERSIDE COVER</option><option value="CANVAS LINER FOR BASKET">CANVAS LINER FOR BASKET</option><option value="CLEAR GLASS INSERT">CLEAR GLASS INSERT</option><option value="CLEAT">CLEAT</option><option value="CLEATS">CLEATS</option><option value="CLOTH LAUNDRY BAG">CLOTH LAUNDRY BAG</option><option value="COAT HOOKS">COAT HOOKS</option><option value="CONTOUR DRAWER JEWELRY TRAY">CONTOUR DRAWER JEWELRY TRAY</option><option value="CONTOURS 3 DIVIDERS">CONTOURS 3 DIVIDERS</option><option value="CONTOURS BELT/TIE">CONTOURS BELT/TIE</option><option value="CONTOURS DRAWER JEWELRY">CONTOURS DRAWER JEWELRY</option><option value="CONTOURS SUNGLASS">CONTOURS SUNGLASS</option><option value="CORNER SHELVES">CORNER SHELVES</option><option value="COUNTER-TOP">COUNTER-TOP</option><option value="CROWN MOLDING">CROWN MOLDING</option><option value="CUBBIES">CUBBIES</option><option value="CUSTOM BORE HOLES">CUSTOM BORE HOLES</option><option value="CUSTOM HEIGHT PANELS">CUSTOM HEIGHT PANELS</option><option value="CUSTOM LIBRARY LADDER">CUSTOM LIBRARY LADDER</option><option value="CUTOUT MIRROR">CUTOUT MIRROR</option><option value="CUTOUTS">CUTOUTS</option><option value="DECORATIVE MIDDLE SHELF">DECORATIVE MIDDLE SHELF</option><option value="DECORATIVE SLAT PANEL">DECORATIVE SLAT PANEL</option><option value="DOOR">DOOR</option><option value="DOUBLE DOOR LOOK">DOUBLE DOOR LOOK</option><option value="DOUBLE EB">DOUBLE EB</option><option value="DOUBLE HOOKS">DOUBLE HOOKS</option><option value="DOUBLE PANEL">DOUBLE PANEL</option><option value="DOUBLE SHELF">DOUBLE SHELF</option><option value="DOUBLE SHELVES">DOUBLE SHELVES</option><option value="DOVETAIL DRAWER">DOVETAIL DRAWER</option><option value="DOVETAIL DRAWER BOXES">DOVETAIL DRAWER BOXES</option><option value="DRAWER FACE ADAPTER">DRAWER FACE ADAPTER</option><option value="DRAWER KEY LOCK">DRAWER KEY LOCK</option><option value="DRAWER LOCK">DRAWER LOCK</option><option value="EDGE DETAIL">EDGE DETAIL</option><option value="EDGEBAND">EDGEBAND</option><option value="ELECTRICAL FIREPLACE">ELECTRICAL FIREPLACE</option><option value="ELEMENT DOORS">ELEMENT DOORS</option><option value="EXTRA PINS">EXTRA PINS</option><option value="FALSE BOTTOM DRAWER">FALSE BOTTOM DRAWER</option><option value="FAUX DOOR FILLER">FAUX DOOR FILLER</option><option value="FAUX DOORS">FAUX DOORS</option><option value="FAUX FRONT">FAUX FRONT</option><option value="FILE DRAWER">FILE DRAWER</option><option value="FIREPLACE">FIREPLACE</option><option value="FLOATING SHELVES">FLOATING SHELVES</option><option value="FRAMED MIRROR">FRAMED MIRROR</option><option value="FRENCH CLEATS">FRENCH CLEATS</option><option value="FRIDGE INTEGRATED PANEL">FRIDGE INTEGRATED PANEL</option><option value="FULL MIRRORED DOOR">FULL MIRRORED DOOR</option><option value="GLASS DOORS">GLASS DOORS</option><option value="GLASS INSERT COUNTERTOP">GLASS INSERT COUNTERTOP</option><option value="GLASS INSERT COUNTERTOPS">GLASS INSERT COUNTERTOPS</option><option value="GLASS SHELF">GLASS SHELF</option><option value="GLASS SHELVES">GLASS SHELVES</option><option value="GROMMET">GROMMET</option><option value="HAMPER">HAMPER</option><option value="HAMPER ENGAGE SERIES">HAMPER ENGAGE SERIES</option><option value="HOOK-BOARD">HOOK-BOARD</option><option value="HOOKS">HOOKS</option><option value="HORIZONTAL &amp; VERTICAL LED LIGHTS">HORIZONTAL &amp; VERTICAL LED LIGHTS</option><option value="HORIZONTAL LED LIGHTS">HORIZONTAL LED LIGHTS</option><option value="HOT TOOLS ORGANIZER">HOT TOOLS ORGANIZER</option><option value="JEWELRY">JEWELRY</option><option value="JEWELRY TRAY">JEWELRY TRAY</option><option value="JEWELRY TRAY ENGAGE SERIES">JEWELRY TRAY ENGAGE SERIES</option><option value="KEY-LOCKS">KEY-LOCKS</option><option value="L BRACKETS">L BRACKETS</option><option value="LADDER SPECIAL BOX FOR RAIL">LADDER SPECIAL BOX FOR RAIL</option><option value="LAMINATED">LAMINATED</option><option value="LATERAL LETTER SIZE FILE DRAWERS">LATERAL LETTER SIZE FILE DRAWERS</option><option value="LAZY SUSAN">LAZY SUSAN</option><option value="LAZY SUSAN HINGES">LAZY SUSAN HINGES</option><option value="LED LEVELERS">LED LEVELERS</option><option value="LED LIGHT STRIP">LED LIGHT STRIP</option><option value="LED LIGHTING">LED LIGHTING</option><option value="LEG LEVELERS">LEG LEVELERS</option><option value="LEGS">LEGS</option><option value="LETTER SIZE FILE DRAWERS">LETTER SIZE FILE DRAWERS</option><option value="LIFT UP DOOR SYSTEM">LIFT UP DOOR SYSTEM</option><option value="LIGHTED RODS">LIGHTED RODS</option><option value="MIRROR">MIRROR</option><option value="MIRROR DOOR">MIRROR DOOR</option><option value="MIRROR FLAT DOORS">MIRROR FLAT DOORS</option><option value="MIRRORS">MIRRORS</option><option value="MOLDING">MOLDING</option><option value="MOTORIZED PULL DOWN ROD">MOTORIZED PULL DOWN ROD</option><option value="MULLION GLASS DOORS">MULLION GLASS DOORS</option><option value="MULLION MIRROR DOORS">MULLION MIRROR DOORS</option><option value="MURPHY BED">MURPHY BED</option><option value="MURPHY BED SYSTEM">MURPHY BED SYSTEM</option><option value="NOTCHED PANELS">NOTCHED PANELS</option><option value="OMNI TRACK SYSTEM">OMNI TRACK SYSTEM</option><option value="OUTLET GROMMET">OUTLET GROMMET</option><option value="PANEL SPECIAL BORING PATTERN">PANEL SPECIAL BORING PATTERN</option><option value="PANEL SPECIAL NOTCH">PANEL SPECIAL NOTCH</option><option value="PANT RACK">PANT RACK</option><option value="PENCIL DRAWER">PENCIL DRAWER</option><option value="PENINSULA LEG">PENINSULA LEG</option><option value="PIANO HINGES">PIANO HINGES</option><option value="PLATFORM W/ LEG LEVELERS">PLATFORM W/ LEG LEVELERS</option><option value="PUCK LIGHTS">PUCK LIGHTS</option><option value="PULL DOWN ROD">PULL DOWN ROD</option><option value="PULL OUT DRAWERS">PULL OUT DRAWERS</option><option value="PULL OUT HAMPER">PULL OUT HAMPER</option><option value="PULL OUT SHELF ENGAGE SERIES">PULL OUT SHELF ENGAGE SERIES</option><option value="PULL OUT SHELVES">PULL OUT SHELVES</option><option value="PULL OUT SWIVEL MIRROR">PULL OUT SWIVEL MIRROR</option><option value="PULL OUT TRAY/SHELF">PULL OUT TRAY/SHELF</option><option value="QUARTZ C-TOP">QUARTZ C-TOP</option><option value="REPURPOSED JEWELRY LINER">REPURPOSED JEWELRY LINER</option><option value="ROLL OUT TRAY/SHELF">ROLL OUT TRAY/SHELF</option><option value="SCAR CLEATS">SCAR CLEATS</option><option value="SHELF STIFFENER">SHELF STIFFENER</option><option value="SHELVES">SHELVES</option><option value="SHOE FENCES">SHOE FENCES</option><option value="SLANTED SHOE SHELF">SLANTED SHOE SHELF</option><option value="SLANTED SHOE SHELVES">SLANTED SHOE SHELVES</option><option value="SLAT WALL">SLAT WALL</option><option value="SLAT WALL BASKET">SLAT WALL BASKET</option><option value="SLAT WALL BIKE HOOK">SLAT WALL BIKE HOOK</option><option value="SLAT WALL GARDEN BAR">SLAT WALL GARDEN BAR</option><option value="SLAT WALL HOOK">SLAT WALL HOOK</option><option value="SLIDING">SLIDING</option><option value="SLIDING BELT RACK">SLIDING BELT RACK</option><option value="SLIDING SHELVES">SLIDING SHELVES</option><option value="SPECIAL BORING PATTERN">SPECIAL BORING PATTERN</option><option value="SPECIAL FILLER">SPECIAL FILLER</option><option value="SPECIAL FILLERS">SPECIAL FILLERS</option><option value="SPECIAL SIZED MIRROR">SPECIAL SIZED MIRROR</option><option value="SPECIAL SUPPORT CLEAT">SPECIAL SUPPORT CLEAT</option><option value="STRIP LIGHTING">STRIP LIGHTING</option><option value="SUPPORT CLEAT">SUPPORT CLEAT</option><option value="SUPPORT CLEATS">SUPPORT CLEATS</option><option value="T KNOB">T KNOB</option><option value="TEAR OUT">TEAR OUT</option><option value="THERMOFOIL">THERMOFOIL</option><option value="THERMOFOIL DOORS">THERMOFOIL DOORS</option><option value="THERMOFOIL DOORS AND DRAWERS">THERMOFOIL DOORS AND DRAWERS</option><option value="THERMOFOIL TOP MOLDING M68">THERMOFOIL TOP MOLDING M68</option><option value="TIE Board">TIE Board</option><option value="TIE RACK">TIE RACK</option><option value="TILT OUT DOORS">TILT OUT DOORS</option><option value="TILT OUT HAMPER">TILT OUT HAMPER</option><option value="TOP">TOP</option><option value="TOP ANGLED BRIDGE">TOP ANGLED BRIDGE</option><option value="TOP MOLDING TO CEILING">TOP MOLDING TO CEILING</option><option value="TOP TRAYS">TOP TRAYS</option><option value="TOUCH LATCH">TOUCH LATCH</option><option value="TOUCH LATCH FOR DOORS">TOUCH LATCH FOR DOORS</option><option value="TOUCH LATCH FOR DRAWERS">TOUCH LATCH FOR DRAWERS</option><option value="UNDERSHELF LED STRIP LIGHTING">UNDERSHELF LED STRIP LIGHTING</option><option value="VALET ROD">VALET ROD</option><option value="VERTIKO SYSTEM">VERTIKO SYSTEM</option><option value="VERTICAL LED">VERTICAL LED</option><option value="VERTICAL LED LIGHT STRIPS">VERTICAL LED LIGHT STRIPS</option><option value="VERTICAL LIGHTS">VERTICAL LIGHTS</option><option value="VERTICAL ROUTED RIBBON LIGHTING">VERTICAL ROUTED RIBBON LIGHTING</option><option value="VERTICAL STRIP LIGHTING">VERTICAL STRIP LIGHTING</option><option value="VERTICAL TRAY STORAGE">VERTICAL TRAY STORAGE</option><option value="VINYL SLAT WALL">VINYL SLAT WALL</option><option value="WIRE BASKET">WIRE BASKET</option><option value="¾&quot; &amp; 1 1/2&quot; C-TOPS">¾" &amp; 1 1/2" C-TOPS</option></select>
+            <select id="miscItem" style="flex: 2;" disabled=""><option value="" selected="selected">-- Select an Item --</option></select>
+            <button class="btn" style="margin:0;" onclick="addMiscNote()">Add Note</button>
+        </div>
+        <ul class="misc-list" id="miscListOutput">
+    
+    
+    
+</ul>
+    </div>
+</div>
+
+<script>
+    function updateTitle() {
+        const jobName = document.getElementById("jobNameInput").value.trim();
+        if (jobName) {
+            document.title = "ESS_" + jobName;
+        } else {
+            document.title = "ESS - JL Closets";
+        }
+    }
+
+    const designers = [
+        "Blerta Veseli", "Caryn Henslovitz", "Delfina Breton", "Malanie Dalfrey", 
+        "Melissa Ann Barker", "Russell C. Reiner", "Sarah Elizabeth Manev"
+    ].sort();
+
+    const colors = [
+        "AGT 3771 Alaska Oak", "AGT 3771 Light Walnut", "AGT 3771 Wenge", "Arctic White", 
+        "Beige Oak Textured", "Bilbao", "Blackwood", "Blanca Elme", "Bleached Linen", 
+        "Bleached White Textured", "Campania Elme", "Canvas", "Chinchilla Grey", "Chino", 
+        "Dark Gray Flat", "Dark Gray Super Matte", "Dark Gray Textured", "Dosha", 
+        "Espresso Baviera", "Espresso Textured", "Evening Elme", "Feathered Linen", "Frequency", 
+        "Glacial Gloss", "Gray Cloth", "Gray Textured", "Grey Textile F417 St10", "Iron Gray Linen", 
+        "Kindle", "Latte Super Matte", "Light Gray Flat", "Light Gray Super Matte", 
+        "Light Oak Textured", "Light Select Walnut", "Light Walnut", "Mirror Gloss White", 
+        "Moscotto Elme C096/C096", "Natura", "Onyx", "Poppy", "Quietude", "Roble Aurora", 
+        "Sand Linen", "Sheer Linen", "Silver Drift Textured", "Slate Grey Ultra Matte", 
+        "Smoked Gray Textured", "Snow White (10ft)", "Snow White (Textured)", "Stormy Grey Matte", 
+        "Striped Gray", "Sunny Elme", "Taupe Gloss", "Ultrapan Promo Utaupia Gloss", 
+        "Ultrapan Promo White Gloss", "Wall Moulding Alaska Oak", "Wall Moulding Light Walnut", 
+        "Wall Moulding Wenge", "Walnut", "Wheat Wood Textured", "White Classic 300", 
+        "Willow Grey", "Winter White"
+    ].sort();
+
+    const handles = [
+        "Bar Pull", "Classic Round Knob", "Classic Square Knob", "Elite Modern Handle 5\"", "Elite Modern Handle 10\"", 
+        "Elite Modern Dropped Handle", "Finger Pull 3\"", "Finger Pull 9\"", "TAG-Handle Classic", 
+        "TAG- Handle Mid Century", "TAG-Dropped Handle Mid Century", "TAG-Modern", "Handle Leather 5\""
+    ];
+
+    const rods = [
+        "Oval Rods (Richelieu)", "Elite Round Rods (Hafele)", "Round Leather Elite Closet rod"
+    ];
+
+    const essDatabase = {
+        "MANUAL ENTRY": [
+            "Manual Title...\n1) Enter details..."
+        ],
+        "ROOM ENTRY": [
+            "ROOM...\n"
+        ],
+        "BASE MOLDING": [
+            "Base platform w/molding recessed white\n1) 53\" W x 3 1/4\" H x 9\" D"
+        ],
+        "BENCH TOP": [
+            "Bench-top \n1) 32 3/4” W x 14 3/4” D (1L, 2S EB)"
+        ],
+        "CABINET UNDERSIDE COVER": [
+            "Cabinet underside cover #6 (1L 1S EB)"
+        ],
+        "CLEATS": [
+            "Cleat for shelf\n1) 16\" D x 4 9/16\" H (1S 1L EB) Panel #7",
+            "Cleat for rods\n1) 12\" D x 4 9/16\" H (1S 1L EB)",
+            "Scar cleat\n1) 32\" W x 5 1/2\""
+        ],
+        "CUSTOM BORE HOLES": [
+            "Custom bore holes\nBlank side panel #8 L full bore holes (12\" D)",
+            "Custom bore holes\nBlank side panel #54 same position panel #52"
+        ],
+        "CORNER SHELVES": [
+            "Corner shelves\n6) Corner shelves"
+        ],
+        "COUNTER-TOP": [
+            "Counter-top 3/4\"\n1) 63 3/4\" W x 16 3/4\" D (1L 1S EB)",
+            "Bench-top 3/4\"\n1) 44 3/4\" W x 16 3/4\" D (1L 1S EB)"
+        ],
+        "DOOR": [
+            "Element doors clear glass MG, S/C half-overlay, Modern Square 5” 111.95.104\n2) 23” W x 88” H",
+            "Flip-up doors, S/C hinges half-overlay, Elite modern 111.95.104\n1) 26 3/4\" W x 14 3/8\" H",
+            "Glass door, S/C half-overlay, Euro Chrome\n1) 15 9/16\" W x 95 1/4\" H",
+            "Gulfstream 1/16\" R front edge doors, S/C half-overlay, 111.95.145 Knob Elite slate graphite\n1) 13 1/2\" W x 65 5/16\" H",
+            "Shaker Abacoa Door, S/C half overlay, Std. B. Nickel\n2) 16 5/16\" W x 66 5/8\" H",
+            "Slab Door, S/C half overlay, Euro Chrome\n1) 13 3/4\" W x 95 1/4\" H",
+            "Slab TOH door, S/C half-overlay, Euro Chrome\n1) 24 1/2\" W x 26 1/4\" H",
+            "Lazy susan door, S/C lazy susan hinges, Euro Chrome\n2) 12 1/4\" W x 11 1/8\" H",
+            "Mullion glass w/tinted glass inserts doors S/C half-overlay, 111.95.145 Knob Elite slate graphite\n2) 12 3/16\" W x 65 5/16\" H",
+            "Slab doors, S/C half-overlay, BP1007416011 (SAFE/LOCKING)\n2) 12 3/16\" W x 43 15/16\" H",
+            "Slab doors, S/C half-overlay, BP1007416011 (HAMPER)\n1) 24 1/2\" W x 26 1/4\" H",
+            "Slab doors, S/C half-overlay, Finger Pull Reveal Melamine L-Cleat\n2) 19 3/16” W x 28” H"
+        ],
+        "DOUBLE PANEL": [
+            "Double panels EB 1 1/2\"\n#7 L + #8 R",
+            "Double panels EB 1 1/2\"\n#36 L + #37 R",
+            "Double panel fillers 1 1/2\"\n2) 17 3/16\" H x 20\" D",
+            "Double panels White EB 1 1/2\"\nFiller #8 + panel #10, panels #16, panels #31 & panel #37 + filler #38"
+        ],
+        "DOUBLE SHELF": [
+            "Double shelf EB 1 1/2\"\n3) 28\" (#33 #34)"
+        ],
+        "EDGE DETAIL": [
+            "Edge detail (lip) 1 1/2\"\n2) 28\" (#33 #34)"
+        ],
+        "EDGEBAND": [
+            "Edge-band exposed sides (1S EB)\nBackings #10, #12, #13, #14, #20, #22, #23 & #24",
+            "Edge-band exposed bottom edges\npanels #25, #26 & fillers #24, #27",
+            "Panel #26 cut-out\nEB all inside edges"
+        ],
+        "FIREPLACE": [
+            "Fireplace cut-out\nEmber door blank #3"
+        ],
+        "FLOATING SHELVES": [
+            "Floating Shelves 1 1/2\"\n6) 29 1/2\" W x 12\" D"
+        ],
+        "FRAMED MIRROR": [
+            "Framed mirror\n1) 19\" W x 71 1/4\" H (+ 2 1/2\" framing)"
+        ],
+        "FRIDGE INTEGRATED PANEL": [
+            "Slab door, S/C hinges full-overlay, MB Finger Pull\n1) 23 3/4\" W x 30 1/4\" H (fridge integrated panel)"
+        ],
+        "GLASS SHELF": [
+            "Glass shelf\n1) 29” W x 12” D"
+        ],
+        "HOOK-BOARD": [
+            "Hook-board\n1) 19” W x 7” H"
+        ],
+        "KEY-LOCKS": [
+            "KEY-LOCKS\n1) Item"
+        ],
+        "LAMINATED": [
+            "Laminated\nLeft vertical unit #26 and base board laminated in platinum white"
+        ],
+        "LEGS": [
+            "Legs White Gloss 1 1/2\"\n2) 34 13/16\" H x 25 3/4\" D"
+        ],
+        "MIRROR": [
+            "Mirror backing\n1) 50” W x 27” H",
+            "Wall mirror with frame\n1) 50” W x 27” H",
+            "Wall mirror\n1) 50” W x 27” H",
+            "Framed mirror:\n1) 72\" H x 22\" W (+ 3\" frame)"
+        ],
+        "MOLDING": [
+            "Top molding\n7 1/4\" H & base molding white",
+            "Top molding\nTo ceiling",
+            "Bottom molding\nTo hide leg levelers (Garage)"
+        ],
+        "NOTCHED PANELS": [
+            "Notched panels\n5 1/2\" x 3/4\""
+        ],
+        "PENINSULA LEG": [
+            "Peninsula leg #38\n3\" W x 28 1/2\" H x 22\" D",
+            "Peninsula leg\n2) 3\" W x 28 1/2\" H (2L EB)",
+            "Peninsula leg\n2) 1 1/2\" W x 20 1/2\""
+        ],
+        "PLATFORM W/ LEG LEVELERS": [
+            "Platform w/leg levelers\n1) 21 3/4\" W x 17\" D (1L 1S EB)",
+            "Recessed bottom platform w/leg levelers\n1) 41\" W x 19\" D (1L 1S EB)"
+        ],
+        "PULL OUT TRAY/SHELF": [
+            "Pull-out wire basket\n1) Pull-out wire basket",
+            "Pull-out tray\n1) 24 3/4\" W x 22 3/4\" D x 3\" H (lip)",
+            "Pull-out tray\n1) 29\" W x 23 3/4\" H (1 L 2S EB) #26",
+            "Pull-out shelf w/shoe fences\n1) 29\" W x 15\" D"
+        ],
+        "ROLL OUT TRAY/SHELF": [
+            "Roll-out shelf\n1) 23\" W x 16\" D (1L, 2 S EB)"
+        ],
+        "SHELVES": [
+            "Shelves for sunglasses\n1) 20” W x 8 3/4\" D + 2\" H lip"
+        ],
+        "SLAT WALL": [
+            "SLAT WALL\nNO"
+        ],
+        "SLANTED SHOE SHELF": [
+            "Slanted shoe shelf\n1) Slanted shoe shelf w/shoe fences"
+        ],
+        "SLIDING": [
+            "Standard sliding belt rack (S/C cleat w/chrome pegs)\n1) 3 1/2\" H x 15 3/4\""
+        ],
+        "BELT Board": [
+            "Standard sliding belt rack (S/C cleat w/chrome pegs)\n1) 3 1/2\" H x 15 3/4\""
+        ],
+        "TIE Board": [
+            "Standard sliding tie rack (S/C cleat w/chrome pegs)\n1) 3 1/2\" H x 15 3/4\""
+        ],
+        "SPECIAL FILLER": [
+            "Special filler\n1) Item"
+        ],
+        "SUPPORT CLEATS": [
+            "Support cleats 1 1/2\" for stone-top\n1) 46 1/2\" W x 5 5/8\" H"
+        ],
+        "TOP": [
+            "Top\nTop angled bridge"
+        ],
+        "1 1/2\" COUNTERTOP": ["1 1/2\" Countertop\n1) Enter details..."],
+        "¾\" & 1 1/2\" C-TOPS": ["¾\" & 1 1/2\" C-Tops\n1) Enter details..."],
+        "ACCENT MIDDLE SHELF": ["Accent Middle Shelf\n1) Enter details..."],
+        "ACCENT SHELVES": ["Accent Shelves\n1) Enter details..."],
+        "ACCENT TOP LIGHTED SHELVES": ["Accent Top Lighted Shelves\n1) Enter details..."],
+        "ACCENT TOP SHELF": ["Accent Top Shelf\n1) Enter details..."],
+        "BELT HOOK": ["Belt Hook\n1) Enter details..."],
+        "BELT RACK": ["Belt Rack\n1) Enter details..."],
+        "BELT TRAY": ["Belt Tray\n1) Enter details..."],
+        "BENCHTOP": ["Benchtop\n1) Enter details..."],
+        "BINNING STRIPS": ["Binning Strips\n1) Enter details..."],
+        "BINNING STRIPS + 1/4\" MELAMINE DIVIDER": ["Binning Strips + 1/4\" Melamine Divider\n1) Enter details..."],
+        "BOTTOM MOLDING": ["Bottom Molding\n1) Enter details..."],
+        "BROOM HOLDER": ["Broom Holder\n1) Enter details..."],
+        "BRUSHY CREEK COUNTERTOP": ["Brushy Creek Countertop\n1) Enter details..."],
+        "CANVAS LINER FOR BASKET": ["Canvas Liner for Basket\n1) Enter details..."],
+        "CLEAR GLASS INSERT": ["Clear Glass Insert\n1) Enter details..."],
+        "CLEAT": ["Cleat\n1) Enter details..."],
+        "CLOTH LAUNDRY BAG": ["Cloth Laundry Bag\n1) Enter details..."],
+        "COAT HOOKS": ["Coat Hooks\n1) Enter details..."],
+        "CONTOUR DRAWER JEWELRY TRAY": ["Contour Drawer Jewelry Tray\n1) Enter details..."],
+        "CONTOURS 3 DIVIDERS": ["Contours 3 Dividers\n1) Enter details..."],
+        "CONTOURS BELT/TIE": ["Contours Belt/Tie\n1) Enter details..."],
+        "CONTOURS DRAWER JEWELRY": ["Contours Drawer Jewelry\n1) Enter details..."],
+        "CONTOURS SUNGLASS": ["Contours Sunglass\n1) Enter details..."],
+        "C-TOP": ["C-Top\n1) Enter details..."],
+        "C-TOP QUARTZ": ["C-Top Quartz\n1) Enter details..."],
+        "CROWN MOLDING": ["Crown Molding\n1) Enter details..."],
+        "CUBBIES": ["Cubbies\n1) Enter details..."],
+        "CUSTOM HEIGHT PANELS": ["Custom Height Panels\n1) Enter details..."],
+        "CUSTOM LIBRARY LADDER": ["Custom Library Ladder\n1) Enter details..."],
+        "CUTOUT MIRROR": ["Cutout Mirror\n1) Enter details..."],
+        "CUTOUTS": ["Cutouts\n1) Enter details..."],
+        "DECORATIVE MIDDLE SHELF": ["Decorative Middle Shelf\n1) Enter details..."],
+        "DECORATIVE SLAT PANEL": ["Decorative Slat Panel\n1) Enter details..."],
+        "DOUBLE DOOR LOOK": ["Double Door Look\n1) Enter details..."],
+        "DOUBLE EB": ["Double EB\n1) Enter details..."],
+        "DOUBLE HOOKS": ["Double Hooks\n1) Enter details..."],
+        "DOUBLE SHELVES": ["Double Shelves\n1) Enter details..."],
+        "DRAWER FACE ADAPTER": ["Drawer Face Adapter\n1) Enter details..."],
+        "DRAWER KEY LOCK": ["Drawer Key Lock\n1) Enter details..."],
+        "DRAWER LOCK": ["Drawer Lock\n1) Enter details..."],
+        "DOVETAIL DRAWER": ["Dovetail Drawer\n1) Enter details..."],
+        "DOVETAIL DRAWER BOXES": ["Dovetail Drawer Boxes\n1) Enter details..."],
+        "ELECTRICAL FIREPLACE": ["Electrical Fireplace\n1) Enter details..."],
+        "ELEMENT DOORS": ["Element Doors\n1) Enter details..."],
+        "EXTRA PINS": ["Extra Pins\n1) Enter details..."],
+        "FALSE BOTTOM DRAWER": ["False Bottom Drawer\n1) Enter details..."],
+        "FAUX DOOR FILLER": ["Faux Door Filler\n1) Enter details..."],
+        "FAUX DOORS": ["Faux Doors\n1) Enter details..."],
+        "FAUX FRONT": ["Faux Front\n1) Enter details..."],
+        "FILE DRAWER": ["File Drawer\n1) Enter details..."],
+        "FRENCH CLEATS": ["French Cleats\n1) Enter details..."],
+        "FULL MIRRORED DOOR": ["Full Mirrored Door\n1) Enter details..."],
+        "GLASS DOORS": ["Glass Doors\n1) Enter details..."],
+        "GLASS INSERT COUNTERTOP": ["Glass Insert Countertop\n1) Enter details..."],
+        "GLASS INSERT COUNTERTOPS": ["Glass Insert Countertops\n1) Enter details..."],
+        "GLASS SHELVES": ["Glass Shelves\n1) Enter details..."],
+        "GROMMET": ["Grommet\n1) Enter details..."],
+        "HAMPER": ["Hamper\n1) Enter details..."],
+        "HAMPER ENGAGE SERIES": ["Hamper Engage Series\n1) Enter details..."],
+        "HOOKS": ["Hooks\n1) Enter details..."],
+        "HORIZONTAL & VERTICAL LED LIGHTS": ["Horizontal & Vertical LED Lights\n1) Enter details..."],
+        "HORIZONTAL LED LIGHTS": ["Horizontal LED Lights\n1) Enter details..."],
+        "HOT TOOLS ORGANIZER": ["Hot Tools Organizer\n1) Enter details..."],
+        "JEWELRY": ["Jewelry\n1) Enter details..."],
+        "JEWELRY TRAY": ["Jewelry Tray\n1) Enter details..."],
+        "JEWELRY TRAY ENGAGE SERIES": ["Jewelry Tray Engage Series\n1) Enter details..."],
+        "L BRACKETS": ["L Brackets\n1) Enter details..."],
+        "LADDER SPECIAL BOX FOR RAIL": ["Ladder Special Box for Rail\n1) Enter details..."],
+        "LATERAL LETTER SIZE FILE DRAWERS": ["Lateral Letter Size File Drawers\n1) Enter details..."],
+        "LAZY SUSAN": ["Lazy Susan\n1) Enter details..."],
+        "LAZY SUSAN HINGES": ["Lazy Susan Hinges\n1) Enter details..."],
+        "LED LEVELERS": ["LED Levelers\n1) Enter details..."],
+        "LED LIGHT STRIP": ["LED Light Strip\n1) Enter details..."],
+        "LED LIGHTING": ["LED Lighting\n1) Enter details..."],
+        "LEG LEVELERS": ["Leg Levelers\n1) Enter details..."],
+        "LEGS": ["Legs\n1) Enter details..."],
+        "LETTER SIZE FILE DRAWERS": ["Letter Size File Drawers\n1) Enter details..."],
+        "LIFT UP DOOR SYSTEM": ["Lift Up Door System\n1) Enter details..."],
+        "LIGHTED RODS": ["Lighted Rods\n1) Enter details..."],
+        "MIRROR": ["Mirror\n1) Enter details..."],
+        "MIRROR DOOR": ["Mirror Door\n1) Enter details..."],
+        "MIRROR FLAT DOORS": ["Mirror Flat Doors\n1) Enter details..."],
+        "MIRRORS": ["Mirrors\n1) Enter details..."],
+        "MOLDING": ["Molding\n1) Enter details..."],
+        "MOTORIZED PULL DOWN ROD": ["Motorized Pull Down Rod\n1) Enter details..."],
+        "MULLION GLASS DOORS": ["MULLION Glass Doors\n1) Enter details..."],
+        "MULLION MIRROR DOORS": ["Mullion Mirror Doors\n1) Enter details..."],
+        "MURPHY BED": ["Murphy Bed\n1) Enter details..."],
+        "MURPHY BED SYSTEM": ["Murphy Bed System\n1) Enter details..."],
+        "OMNI TRACK SYSTEM": ["Omni Track System\n1) Enter details..."],
+        "OUTLET GROMMET": ["Outlet Grommet\n1) Enter details..."],
+        "PANEL SPECIAL BORING PATTERN": ["Panel Special Boring Pattern\n1) Enter details..."],
+        "PANEL SPECIAL NOTCH": ["Panel Special Notch\n1) Enter details..."],
+        "PANT RACK": ["Pant Rack\n1) Enter details..."],
+        "PENCIL DRAWER": ["Pencil Drawer\n1) Enter details..."],
+        "PENINSULA LEG": ["Peninsula Leg\n1) Enter details..."],
+        "PIANO HINGES": ["Piano Hinges\n1) Enter details..."],
+        "PLATFORM W/ LEG LEVELERS": ["Platform w/ Leg Levelers\n1) Enter details..."],
+        "PUCK LIGHTS": ["Puck Lights\n1) Enter details..."],
+        "PULL DOWN ROD": ["Pull Down Rod\n1) Enter details..."],
+        "PULL OUT DRAWERS": ["Pull Out Drawers\n1) Enter details..."],
+        "PULL OUT HAMPER": ["Pull Out Hamper\n1) Enter details..."],
+        "PULL OUT SHELVES": ["Pull Out Shelves\n1) Enter details..."],
+        "PULL OUT SHELF ENGAGE SERIES": ["Pull Out Shelf Engage Series\n1) Enter details..."],
+        "PULL OUT SWIVEL MIRROR": ["Pull Out Swivel Mirror\n1) Enter details..."],
+        "PULL OUT TRAY/SHELF": ["Pull Out Tray/Shelf\n1) Enter details..."],
+        "QUARTZ C-TOP": ["Quartz C-Top\n1) Enter details..."],
+        "REPURPOSED JEWELRY LINER": ["Repurposed Jewelry Liner\n1) Enter details..."],
+        "SCAR CLEATS": ["Scar Cleats\n1) Enter details..."],
+        "SHELF STIFFENER": ["Shelf Stiffener\n1) Enter details..."],
+        "SHELVES": ["Shelves\n1) Enter details..."],
+        "SHOE FENCES": ["Shoe Fences\n1) Enter details..."],
+        "SLANTED SHOE SHELF": ["Slanted Shoe Shelf\n1) Enter details..."],
+        "SLANTED SHOE SHELVES": ["Slanted Shoe Shelves\n1) Enter details..."],
+        "SLAT WALL": ["Slat Wall\n1) Enter details..."],
+        "SLAT WALL BASKET": ["Slat Wall Basket\n1) Enter details..."],
+        "SLAT WALL BIKE HOOK": ["Slat Wall Bike Hook\n1) Enter details..."],
+        "SLAT WALL GARDEN BAR": ["Slat Wall Garden Bar\n1) Enter details..."],
+        "SLAT WALL HOOK": ["Slat Wall Hook\n1) Enter details..."],
+        "SLIDING": ["Sliding\n1) Enter details..."],
+        "SLIDING BELT RACK": ["Sliding Belt Rack\n1) Enter details..."],
+        "SLIDING SHELVES": ["Sliding Shelves\n1) Enter details..."],
+        "SPECIAL BORING PATTERN": ["Special Boring Pattern\n1) Enter details..."],
+        "SPECIAL FILLER": ["Special Filler\n1) Enter details..."],
+        "SPECIAL FILLERS": ["Special Fillers\n1) Enter details..."],
+        "SPECIAL SIZED MIRROR": ["Special Sized Mirror\n1) Enter details..."],
+        "SPECIAL SUPPORT CLEAT": ["Special Support Cleat\n1) Enter details..."],
+        "STRIP LIGHTING": ["Strip Lighting\n1) Enter details..."],
+        "SUPPORT CLEAT": ["Support Cleat\n1) Enter details..."],
+        "SUPPORT CLEATS": ["Support Cleats\n1) Enter details..."],
+        "T KNOB": ["T Knob\n1) Enter details..."],
+        "TEAR OUT": ["Tear Out\n1) Enter details..."],
+        "THERMOFOIL": ["Thermofoil\n1) Enter details..."],
+        "THERMOFOIL DOORS": ["Thermofoil Doors\n1) Enter details..."],
+        "THERMOFOIL DOORS AND DRAWERS": ["Thermofoil Doors and Drawers\n1) Enter details..."],
+        "THERMOFOIL TOP MOLDING M68": ["Thermofoil Top Molding M68\n1) Enter details..."],
+        "TIE Board": ["TIE Board\n1) Enter details..."],
+        "TIE RACK": ["Tie Rack\n1) Enter details..."],
+        "TILT OUT DOORS": ["Tilt Out Doors\n1) Enter details..."],
+        "TILT OUT HAMPER": ["Tilt Out Hamper\n1) Enter details..."],
+        "TOP": ["Top\n1) Enter details..."],
+        "TOP ANGLED BRIDGE": ["Top Angled Bridge\n1) Enter details..."],
+        "TOP MOLDING TO CEILING": ["Top Molding to Ceiling\n1) Enter details..."],
+        "TOP TRAYS": ["Top Trays\n1) Enter details..."],
+        "TOUCH LATCH": ["Touch Latch\n1) Enter details..."],
+        "TOUCH LATCH FOR DOORS": ["Touch Latch for Doors\n1) Enter details..."],
+        "TOUCH LATCH FOR DRAWERS": ["Touch Latch for Drawers\n1) Enter details..."],
+        "UNDERSHELF LED STRIP LIGHTING": ["Undershelf LED Strip Lighting\n1) Enter details..."],
+        "VALET ROD": ["Valet Rod\n1) Enter details..."],
+        "VERTICAL LED": ["Vertical LED\n1) Enter details..."],
+        "VERTICAL LED LIGHT STRIPS": ["Vertical LED Light Strips\n1) Enter details..."],
+        "VERTICAL LIGHTS": ["Vertical Lights\n1) Enter details..."],
+        "VERTICAL ROUTED RIBBON LIGHTING": ["Vertical Routed Ribbon Lighting\n1) Enter details..."],
+        "VERTICAL STRIP LIGHTING": ["Vertical Strip Lighting\n1) Enter details..."],
+        "VERTICAL TRAY STORAGE": ["Vertical Tray Storage\n1) Enter details..."],
+        "VERTIKO SYSTEM": ["Vertiko System\n1) Enter details..."],
+        "VINYL SLAT WALL": ["Vinyl Slat Wall\n1) Enter details..."],
+        "WIRE BASKET": ["Wire Basket\n1) Enter details..."],
+        "¾\" & 1 1/2\" C-TOPS": ["¾\" & 1 1/2\" C-TOPS\n1) Enter details..."]
+    };
+
+    const boxHeightMap = {
+        "4 7/8": "3", "6 1/8": "4", "7 3/8": "6",
+        "8 5/8": "6", "9 7/8": "8", "11 1/8": "8",
+        "12 3/8": "10", "26 1/4": "NO BOX"
+    };
+
+    function parseFraction(val) {
+        if (!val) return NaN;
+        val = val.trim();
+        let parts = val.split(' ');
+        if (parts.length === 2) {
+            let whole = parseFloat(parts[0]);
+            let frac = parts[1].split('/');
+            if (frac.length === 2) return whole + (parseFloat(frac[0]) / parseFloat(frac[1]));
+        } else if (parts.length === 1) {
+            if (val.includes('/')) {
+                let frac = val.split('/');
+                if (frac.length === 2) return parseFloat(frac[0]) / parseFloat(frac[1]);
+            } else {
+                return parseFloat(val);
+            }
+        }
+        return NaN;
+    }
+
+    function formatFraction(val) {
+        if (isNaN(val)) return "_";
+        let whole = Math.floor(val);
+        let decimal = val - whole;
+        if (decimal === 0) return whole.toString();
+        
+        let eighths = Math.round(decimal * 8);
+        if (eighths === 8) return (whole + 1).toString();
+        if (eighths === 0) return whole.toString();
+
+        let gcd = function(a, b) { return b ? gcd(b, a % b) : a; };
+        let divisor = gcd(eighths, 8);
+        let num = eighths / divisor;
+        let den = 8 / divisor;
+
+        let fracStr = num + "/" + den;
+        return whole > 0 ? whole + " " + fracStr : fracStr;
+    }
+
+    window.onload = function() {
+        const designerSelect = document.getElementById("designerSelect");
+        if (designerSelect.options.length <= 1) {
+            populateDropdown("designerSelect", designers);
+        }
+        
+        const colorSelect = document.getElementById("colorSelect");
+        if (colorSelect.options.length <= 2) { 
+            populateDropdown("colorSelect", colors);
+        }
+        
+        const miscCategory = document.getElementById("miscCategory");
+        if (miscCategory.options.length <= 1) {
+            let miscKeys = Object.keys(essDatabase).filter(k => k !== "MANUAL ENTRY" && k !== "ROOM ENTRY").sort();
+            miscKeys.unshift("ROOM ENTRY");
+            miscKeys.unshift("MANUAL ENTRY");
+            populateDropdown("miscCategory", miscKeys);
+        }
+        
+        const rodsDataList = document.getElementById("rodsDataList");
+        if (rodsDataList.options.length === 0) {
+            rods.forEach(r => {
+                let option = document.createElement("option");
+                option.value = r;
+                rodsDataList.appendChild(option);
+            });
+        }
+
+        const handlesDataList = document.getElementById("handlesDataList");
+        if (handlesDataList.options.length === 0) {
+            handles.forEach(h => {
+                let option = document.createElement("option");
+                option.value = h;
+                handlesDataList.appendChild(option);
+            });
+        }
+        
+        document.querySelectorAll('select').forEach(select => {
+            const selectedOpt = select.querySelector('option[selected="selected"]');
+            if (selectedOpt) {
+                select.value = selectedOpt.value;
+            }
+        });
+    };
+
+    function populateDropdown(id, array) {
+        const select = document.getElementById(id);
+        if(id === "colorSelect") {
+            let customOpt = document.createElement("option");
+            customOpt.value = "MANUAL ENTRY";
+            customOpt.text = "+ Add Custom Color...";
+            select.appendChild(customOpt);
+        }
+        array.forEach(item => {
+            let option = document.createElement("option");
+            option.value = item;
+            option.text = item;
+            select.appendChild(option);
+        });
+    }
+
+    function addColor() {
+        const select = document.getElementById("colorSelect");
+        const val = select.value;
+        if(val) {
+            const list = document.getElementById("colorListOutput");
+            const div = document.createElement("div");
+            div.className = "color-item";
+            
+            if (val === "MANUAL ENTRY") {
+                div.innerHTML = `<input type="text" placeholder="Custom color name..." style="width: 240px; font-weight: bold; border: 1px dashed #ccc; border-bottom: 1px solid #000; margin-right: 10px;"><input type="text" placeholder="Manual note here..."><button class="btn-del no-print" onclick="this.parentElement.remove()" style="margin-left:5px;" title="Delete Color">✖</button>`;
+            } else {
+                div.innerHTML = `<span>${val}, </span><input type="text" placeholder="Manual note here..."><button class="btn-del no-print" onclick="this.parentElement.remove()" style="margin-left:5px;" title="Delete Color">✖</button>`;
+            }
+            
+            list.appendChild(div);
+            select.value = "";
+        }
+    }
+
+    function addDrawerRow() {
+        const tbody = document.getElementById("drawersBody");
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>
+                <select class="type-select">
+                    <option value="">-Type-</option>
+                    <option value="SLAB">SLAB</option>
+                    <option value="THERMOFOIL">THERM.</option>
+                </select>
+                <div class="input-group">
+                    <input type="text" class="dh-input front-input" placeholder="H" oninput="calcDrawer(this)"> 
+                    <span class="fixed-text">H X</span> 
+                    <input type="text" class="dw-input front-input" placeholder="W"> 
+                    <span class="fixed-text">W</span>
+                </div>
+            </td>
+            <td><input type="text" class="table-input" placeholder="Qty"></td>
+            <td><input type="text" class="table-input dopen-input" placeholder='e.g. 18 1/2' oninput="calcDrawer(this)"></td>
+            <td>
+                <select class="type-select" onchange="calcDrawer(this)">
+                    <option value="">-Type-</option>
+                    <option value="PRFV">PRFV</option>
+                    <option value="DOVETAIL UNDERMOUNT">DOVETAIL UNDER.</option>
+                    <option value="DOVETAIL SIDE MOUNT">DOVETAIL SIDE</option>
+                </select>
+                <div class="input-group">
+                    <input type="text" class="dbox-w box-input" placeholder="_" style="font-weight:bold; color:#333;"><span class="fixed-text">" W X</span>
+                    <input type="text" class="dbox-d box-input" placeholder="Cab D" onchange="calcDrawer(this)"><span class="fixed-text">" D X</span>
+                    <input type="text" class="dbox-h box-input" placeholder="_" style="font-weight:bold; color:#333;"><span class="fixed-text">" H</span>
+                </div>
+            </td>
+            <td><input type="text" class="table-input" placeholder="Room"></td>
+            <td>
+                <div style="display:flex; flex-direction:column; gap:4px; align-items:center;">
+                    <input type="text" list="handlesDataList" class="table-input" placeholder="Select or type..." style="border:1px dashed #ccc; width: 100%;">
+                    <input type="text" class="table-input" placeholder="Handle color..." style="border:1px dashed #ccc; width: 95%;">
+                </div>
+            </td>
+            <td class="no-print"><button class="btn-del" onclick="this.closest('tr').remove()" title="Delete Row">✖</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function sortDrawers() {
+        const tbody = document.getElementById("drawersBody");
+        const rows = Array.from(tbody.querySelectorAll("tr"));
+
+        rows.sort((a, b) => {
+            const typeA = a.querySelector("td:nth-child(1) select").value.toLowerCase();
+            const typeB = b.querySelector("td:nth-child(1) select").value.toLowerCase();
+            
+            if (typeA < typeB) return -1;
+            if (typeA > typeB) return 1;
+
+            let hA = parseFraction(a.querySelector(".dh-input").value);
+            let hB = parseFraction(b.querySelector(".dh-input").value);
+            
+            if (isNaN(hA)) hA = 9999;
+            if (isNaN(hB)) hB = 9999;
+
+            if (hA !== hB) return hA - hB;
+
+            let wA = parseFraction(a.querySelector(".dw-input").value);
+            let wB = parseFraction(b.querySelector(".dw-input").value);
+            
+            if (isNaN(wA)) wA = 9999;
+            if (isNaN(wB)) wB = 9999;
+
+            return wA - wB;
+        });
+
+        rows.forEach(row => tbody.appendChild(row));
+    }
+
+    function calcDrawer(el) {
+        const tr = el.closest("tr");
+        const typeSelects = tr.querySelectorAll(".type-select");
+        const boxTypeSelect = typeSelects.length > 1 ? typeSelects[1] : null;
+        const boxType = boxTypeSelect ? boxTypeSelect.value : "";
+        
+        const hInput = tr.querySelector(".dh-input");
+        const hInputStr = hInput ? hInput.value.trim() : "";
+        const hInputVal = parseFraction(hInputStr);
+        
+        const openInputEl = tr.querySelector(".dopen-input");
+        const openRaw = openInputEl ? openInputEl.value.replace(/"/g, '').trim() : "";
+        const openInput = parseFraction(openRaw);
+        
+        const boxH = tr.querySelector(".dbox-h");
+        const boxW = tr.querySelector(".dbox-w");
+        const boxD = tr.querySelector(".dbox-d");
+
+        // WIDTH CALCULATION
+        if (!isNaN(openInput)) {
+            if (boxType === "DOVETAIL UNDERMOUNT") {
+                boxW.value = formatFraction(openInput - 0.375);
+            } else if (boxType === "DOVETAIL SIDE MOUNT") {
+                boxW.value = formatFraction(openInput - 1);
+            } else {
+                boxW.value = formatFraction(openInput - 1);
+            }
+        } else {
+            boxW.value = "";
+        }
+
+        // HEIGHT CALCULATION
+        if (boxType.startsWith("DOVETAIL")) {
+            if (!isNaN(hInputVal)) {
+                let targetH = hInputVal - 1;
+                const dovetailHeights = [12, 11, 10, 9.5, 9, 8, 7, 6, 5, 4, 3.5, 3, 2.5, 2];
+                let matchedH = "";
+                for(let h of dovetailHeights) {
+                    if (targetH >= h) {
+                        matchedH = formatFraction(h);
+                        break;
+                    }
+                }
+                if(hInputVal >= 26) matchedH = "NO BOX";
+                boxH.value = matchedH;
+            } else {
+                boxH.value = "";
+            }
+        } else {
+            const validBoxSizes = [];
+            for (const [k, v] of Object.entries(boxHeightMap)) {
+                if (v !== "-" && v !== "NO BOX") {
+                    validBoxSizes.push({ h: parseFraction(k), b: v });
+                }
+            }
+            validBoxSizes.sort((a,b) => b.h - a.h); 
+
+            if (boxHeightMap[hInputStr]) {
+                boxH.value = boxHeightMap[hInputStr];
+            } 
+            else if (!isNaN(hInputVal)) {
+                let matchedBox = "";
+                for (let item of validBoxSizes) {
+                    if (hInputVal >= item.h) {
+                        matchedBox = item.b;
+                        break;
+                    }
+                }
+                if(hInputVal >= 26) matchedBox = "NO BOX";
+                boxH.value = matchedBox;
+            } 
+            else {
+                boxH.value = "";
+            }
+        }
+        
+        // DEPTH CALCULATION
+        if (boxType.startsWith("DOVETAIL")) {
+            if (el && el.classList && el.classList.contains('dbox-d')) {
+                el.setAttribute('data-raw-d', el.value);
+            }
+            let rawDStr = boxD.getAttribute('data-raw-d') || boxD.value;
+            let dVal = parseFraction(rawDStr.replace(/"/g, '').trim());
+            
+            if (!isNaN(dVal)) {
+                let targetD = dVal - 1;
+                const slideSizes = [24, 21, 18, 15, 12, 9];
+                let matchedD = "";
+                for(let s of slideSizes) {
+                    if (targetD >= s) {
+                        matchedD = s.toString();
+                        break;
+                    }
+                }
+                if (matchedD !== "") {
+                    boxD.value = matchedD;
+                } else {
+                    boxD.value = rawDStr;
+                }
+            }
+        } else {
+            if (boxD.hasAttribute('data-raw-d') && el && el.classList && el.classList.contains('type-select')) {
+                boxD.value = boxD.getAttribute('data-raw-d');
+            }
+            if (el && el.classList && el.classList.contains('dbox-d')) {
+                el.setAttribute('data-raw-d', el.value);
+            }
+        }
+    }
+
+    function addRodRow() {
+        const tbody = document.getElementById("rodsBody");
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>
+                <input type="text" list="rodsDataList" class="table-input" style="border:1px dashed #ccc; text-align:left; padding-left:4px;" placeholder="Select or type manual entry...">
+            </td>
+            <td><input type="text" class="table-input" placeholder="Qty"></td>
+            <td>
+                <div class="rod-container" onclick="showRodInput(this)">
+                    <input type="text" class="rod-input" placeholder='In' onblur="calcRod(this)" onkeypress="if(event.key==='Enter') this.blur();">
+                    <span class="rod-res"></span>
+                </div>
+            </td>
+            <td><input type="text" class="table-input" style="text-align:left; padding-left:5px;" placeholder="Notes..."></td>
+            <td class="no-print"><button class="btn-del" onclick="this.closest('tr').remove()" title="Delete Row">✖</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function showRodInput(container) {
+        const input = container.querySelector(".rod-input");
+        const resSpan = container.querySelector(".rod-res");
+        input.style.display = "block";
+        resSpan.style.display = "none";
+        input.focus();
+    }
+
+    function calcRod(el) {
+        const valRaw = el.value.replace(/"/g, '').trim();
+        const val = parseFraction(valRaw);
+        const resSpan = el.nextElementSibling;
+        
+        if (!isNaN(val)) {
+            resSpan.innerText = `${formatFraction(val - 0.25)}"`;
+            el.style.display = "none";
+            resSpan.style.display = "block";
+        } else {
+            resSpan.innerText = "";
+            el.style.display = "block";
+            resSpan.style.display = "none";
+        }
+    }
+
+    function populateSubNotes() {
+        const categorySelect = document.getElementById("miscCategory");
+        const itemSelect = document.getElementById("miscItem");
+        const category = categorySelect.value;
+        
+        itemSelect.innerHTML = '<option value="">-- Select an Item --</option>';
+        
+        if(category && essDatabase[category]) {
+            itemSelect.disabled = false;
+            essDatabase[category].forEach((item, index) => {
+                let previewText = item.split('\n')[0].substring(0, 70) + "...";
+                let option = document.createElement("option");
+                option.value = index;
+                option.text = previewText;
+                itemSelect.appendChild(option);
+            });
+        } else {
+            itemSelect.disabled = true;
+        }
+    }
+
+    function addMiscNote() {
+        const categorySelect = document.getElementById("miscCategory");
+        const itemSelect = document.getElementById("miscItem");
+        const category = categorySelect.value;
+        const itemIndex = itemSelect.value;
+        
+        if(category && itemIndex !== "") {
+            const list = document.getElementById("miscListOutput");
+            const rawText = essDatabase[category][itemIndex];
+            
+            let title = "";
+            let specs = "";
+            if (rawText.includes('\n')) {
+                const parts = rawText.split('\n');
+                title = parts[0];
+                specs = parts.slice(1).join(' '); 
+            } else {
+                title = rawText;
+            }
+            
+            let tempSpecs = specs.replace(/\(([^)<>]+)\)/g, '(<span class="inline-text" contenteditable="true">$1</span>)');
+            tempSpecs = tempSpecs.replace(/\b(L|R)\b/g, '<span class="inline-text" contenteditable="true" style="min-width: 15px;">$1</span>');
+            
+            let formattedSpecs = tempSpecs.replace(/(^|[^a-zA-Z0-9.])(\d+\s+\d+\/\d+|\d+\/\d+|\d+)(?![a-zA-Z0-9.])/g, '$1<span class="inline-num" contenteditable="true">$2</span>'); 
+
+            formattedSpecs = formattedSpecs.replace(/Enter details\.\.\.|Item/gi, '<span class="inline-text inline-details" contenteditable="true"></span>');
+
+            const li = document.createElement("li");
+            
+            if (category === "ROOM ENTRY") {
+                li.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="ess-edit-title" contenteditable="true" style="flex:1; border: 1px dashed #007bff; background: #f0f8ff; font-weight: bold; font-size: 16px;">${title}</span>
+                        <div class="no-print" style="margin-left: 10px; white-space:nowrap;">
+                            <button class="btn" style="padding:2px 6px; font-size:11px;" onclick="insertNoteBelow(this)" title="Insert Selected Note Below">➕ Insert</button>
+                            <button class="btn" style="padding:2px 4px; font-size:11px;" onclick="moveUp(this)" title="Move Up">⬆</button>
+                            <button class="btn" style="padding:2px 4px; font-size:11px;" onclick="moveDown(this)" title="Move Down">⬇</button>
+                            <span class="no-print" style="cursor:pointer; color:red; font-weight:bold; margin-right:8px; margin-left:8px; font-size:14px;" onclick="removeSpecLine(this)" title="Delete Line">✖</span>
+                        </div>
+                    </div>
+                    <div class="ess-spec-container" style="display:none;"></div>
+                `;
+            } else {
+                li.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="ess-edit-title" contenteditable="true" style="flex:1;">${title}</span>
+                        <div class="no-print" style="margin-left: 10px; white-space:nowrap;">
+                            <button class="btn" style="padding:2px 6px; font-size:11px;" onclick="insertNoteBelow(this)" title="Insert Selected Note Below">➕ Insert</button>
+                            <button class="btn" style="padding:2px 4px; font-size:11px;" onclick="moveUp(this)" title="Move Up">⬆</button>
+                            <button class="btn" style="padding:2px 4px; font-size:11px;" onclick="moveDown(this)" title="Move Down">⬇</button>
+                            <button class="btn" style="padding:2px 6px; font-size:11px; margin-left:8px;" onclick="duplicateSpecLine(this)" title="Duplicate Row Below">+ Add Row</button>
+                        </div>
+                    </div>
+                    <div class="ess-spec-container">
+                        <div class="ess-spec-line">
+                            <span class="no-print" style="cursor:pointer; color:red; font-weight:bold; margin-right:8px; font-size:14px;" onclick="removeSpecLine(this)" title="Delete Line">✖</span>
+                            <div style="display:inline-block; vertical-align:middle;">${formattedSpecs}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            list.appendChild(li);
+            
+            categorySelect.value = "";
+            itemSelect.innerHTML = '<option value="">-- Select an Item --</option>';
+            itemSelect.disabled = true;
+        }
+    }
+
+    function duplicateSpecLine(btn) {
+        const container = btn.closest('li').querySelector('.ess-spec-container');
+        const newLine = container.querySelector('.ess-spec-line').cloneNode(true);
+        container.appendChild(newLine);
+    }
+
+    function removeSpecLine(btn) {
+        const container = btn.closest('.ess-spec-container');
+        if (container) {
+            if (container.children.length > 1) {
+                btn.closest('.ess-spec-line').remove();
+            } else {
+                btn.closest('li').remove();
+            }
+        } else {
+            btn.closest('li').remove();
+        }
+    }
+
+    function downloadFilledHTML() {
+        document.querySelectorAll('input').forEach(input => {
+            if (input.type === 'text' || input.type === 'number') {
+                input.setAttribute('value', input.value || "");
+            }
+        });
+
+        document.querySelectorAll('select').forEach(select => {
+            Array.from(select.options).forEach(opt => {
+                if (opt.value === select.value) {
+                    opt.setAttribute('selected', 'selected');
+                } else {
+                    opt.removeAttribute('selected');
+                }
+            });
+        });
+
+        let htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        
+        let blob = new Blob([htmlContent], { type: 'text/html' });
+        let url = URL.createObjectURL(blob);
+        
+        let a = document.createElement('a');
+        let jobName = document.getElementById('jobNameInput').value.trim();
+        a.download = jobName ? "ESS_" + jobName + "_FILLED.html" : "ESS_FILLED.html";
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function insertNoteBelow(btn) {
+        const categorySelect = document.getElementById("miscCategory");
+        const itemSelect = document.getElementById("miscItem");
+        const category = categorySelect.value;
+        const itemIndex = itemSelect.value;
+        
+        if(category && itemIndex !== "") {
+            const rawText = essDatabase[category][itemIndex];
+            let title = "";
+            let specs = "";
+            if (rawText.includes('\n')) {
+                const parts = rawText.split('\n');
+                title = parts[0];
+                specs = parts.slice(1).join(' '); 
+            } else {
+                title = rawText;
+            }
+            
+            let tempSpecs = specs.replace(/\(([^)<>]+)\)/g, '(<span class="inline-text" contenteditable="true">$1</span>)');
+            tempSpecs = tempSpecs.replace(/\b(L|R)\b/g, '<span class="inline-text" contenteditable="true" style="min-width: 15px;">$1</span>');
+            let formattedSpecs = tempSpecs.replace(/(^|[^a-zA-Z0-9.])(\d+\s+\d+\/\d+|\d+\/\d+|\d+)(?![a-zA-Z0-9.])/g, '$1<span class="inline-num" contenteditable="true">$2</span>'); 
+            formattedSpecs = formattedSpecs.replace(/Enter details\.\.\.|Item/gi, '<span class="inline-text inline-details" contenteditable="true"></span>');
+
+            const li = document.createElement("li");
+            
+            if (category === "ROOM ENTRY") {
+                li.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="ess-edit-title" contenteditable="true" style="flex:1; border: 1px dashed #007bff; background: #f0f8ff; font-weight: bold; font-size: 16px;">${title}</span>
+                        <div class="no-print" style="margin-left: 10px; white-space:nowrap;">
+                            <button class="btn" style="padding:2px 6px; font-size:11px;" onclick="insertNoteBelow(this)" title="Insert Selected Note Below">➕ Insert</button>
+                            <button class="btn" style="padding:2px 4px; font-size:11px;" onclick="moveUp(this)" title="Move Up">⬆</button>
+                            <button class="btn" style="padding:2px 4px; font-size:11px;" onclick="moveDown(this)" title="Move Down">⬇</button>
+                            <span class="no-print" style="cursor:pointer; color:red; font-weight:bold; margin-right:8px; margin-left:8px; font-size:14px;" onclick="removeSpecLine(this)" title="Delete Line">✖</span>
+                        </div>
+                    </div>
+                    <div class="ess-spec-container" style="display:none;"></div>
+                `;
+            } else {
+                li.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="ess-edit-title" contenteditable="true" style="flex:1;">${title}</span>
+                        <div class="no-print" style="margin-left: 10px; white-space:nowrap;">
+                            <button class="btn" style="padding:2px 6px; font-size:11px;" onclick="insertNoteBelow(this)" title="Insert Selected Note Below">➕ Insert</button>
+                            <button class="btn" style="padding:2px 4px; font-size:11px;" onclick="moveUp(this)" title="Move Up">⬆</button>
+                            <button class="btn" style="padding:2px 4px; font-size:11px;" onclick="moveDown(this)" title="Move Down">⬇</button>
+                            <button class="btn" style="padding:2px 6px; font-size:11px; margin-left:8px;" onclick="duplicateSpecLine(this)" title="Duplicate Row Below">+ Add Row</button>
+                        </div>
+                    </div>
+                    <div class="ess-spec-container">
+                        <div class="ess-spec-line">
+                            <span class="no-print" style="cursor:pointer; color:red; font-weight:bold; margin-right:8px; font-size:14px;" onclick="removeSpecLine(this)" title="Delete Line">✖</span>
+                            <div style="display:inline-block; vertical-align:middle;">${formattedSpecs}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            const currentLi = btn.closest('li');
+            currentLi.parentNode.insertBefore(li, currentLi.nextSibling);
+            
+            categorySelect.value = "";
+            itemSelect.innerHTML = '<option value="">-- Select an Item --</option>';
+            itemSelect.disabled = true;
+        } else {
+            alert("⚠️ Please select a Category and an Item from the dropdown menu first, then click 'Insert' to place it here.");
+        }
+    }
+
+    function moveUp(btn) {
+        const li = btn.closest('li');
+        if (li.previousElementSibling) {
+            li.parentNode.insertBefore(li, li.previousElementSibling);
+        }
+    }
+
+    function moveDown(btn) {
+        const li = btn.closest('li');
+        if (li.nextElementSibling) {
+            li.parentNode.insertBefore(li.nextElementSibling, li);
+        }
+    }
+    
+</script>
+
+</body></html>

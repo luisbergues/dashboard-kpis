@@ -19,6 +19,91 @@ export const translations = {
       pendingApprovalBody: "An administrator needs to approve your account before you can access the dashboard. Please check back later.",
       revoked: "Revoked"
     },
+    jlCheck: {
+      subtitle: "Engineering tools: ESS, IP and No-Bore.",
+      loadError: "This tool could not be loaded. Check your connection and reload the page.",
+      storageError: "This browser is not letting the app save. Download your work before leaving.",
+      recovered: "Your unfinished work was recovered.",
+      howTo: "Fill in the sheet and use its \"Save & Download File\" button to get the file.",
+      notDownloaded: "Kept on this computer, but not downloaded yet.",
+      confirmLose: "The current {label} has changes that were not downloaded or saved with a name. Discard them?",
+      wrongFile: "That file is not an {label}. Choose the .html file, not the PDF.",
+      openFile: "Open {label}",
+      print: "Print",
+      openAside: "Open a copy in a new tab",
+      new: "New",
+      project: {
+        pick: "Fill in from a project",
+        mine: "My projects",
+        others: "Other projects",
+        alreadyNamed: "The name was already filled in, so it was left as it is."
+      },
+      drafts: {
+        placeholder: "Name (e.g. SO12950 Smith)",
+        name: "Name to save this {label}",
+        save: "Save",
+        list: "Saved",
+        empty: "Nothing saved yet on this computer.",
+        needName: "Enter a name to save.",
+        replace: "There is already a saved {label} called \"{name}\". Replace it?",
+        saved: "Saved as \"{name}\".",
+        delete: "Delete {name}",
+        confirmDelete: "Delete \"{name}\"?"
+      },
+      noBore: {
+        controls: "Controls",
+        height: "Panel height (32 mm system)",
+        heightOption: "{n} holes · {inches}",
+        confirmHeight: "Changing the height clears the marked shelves. Continue?",
+        clickMarks: "Clicking a hole marks",
+        fixed: "Fixed",
+        adjustable: "Adjustable",
+        extra: "Extra",
+        short: {
+          fixed: "FIX",
+          adjustable: "ADJ"
+        },
+        holesUp: "Extra above",
+        holesDown: "Extra below",
+        spread: "Space evenly",
+        start: "Start",
+        end: "End",
+        qty: "Qty",
+        distribute: "Distribute",
+        needSpread: "Enter the start hole, the end hole and the quantity.",
+        clear: {
+          fixed: "Clear fixed",
+          adjustable: "Clear adjustable"
+        },
+        panel: "Panel",
+        side: {
+          left: "Left side",
+          right: "Right side",
+          shared: "Shared panel"
+        },
+        addToBoard: "Add to board",
+        openBoard: "View board",
+        boardSaved: "{side} added to the board.",
+        boardTitle: "Comparison board",
+        boardHint: "Same scale for every panel, standing on the floor, to see whether the holes line up.",
+        boardEmpty: "Add a panel to the board to compare it here.",
+        emptyBoard: "Empty board",
+        confirmEmpty: "Remove every panel from the board?",
+        removePanel: "Remove {side}",
+        close: "Close",
+        rangeHint: "Bot = exact hole · Top = hole above − 1\"",
+        noRanges: "Click the holes on the panel to get the ranges.",
+        copy: "Copy ranges",
+        copied: "Ranges copied.",
+        copyError: "Could not copy.",
+        confirmOpen: "\"{name}\" will replace what is on screen. Continue?",
+        onlyDrilled: "Drilled only",
+        fit: "Fit",
+        zoomIn: "Zoom in",
+        zoomOut: "Zoom out",
+        hole: "Hole {n} · {inches}"
+      }
+    },
     bloc: {
       subtitle: "Your private tasks on the projects assigned to you.",
       loadError: "Your pad could not be loaded. Nothing was lost; reload to try again.",
@@ -161,6 +246,7 @@ export const translations = {
       admin: "Admin",
       teamStats: "Team Stats",
       designerPerf: "Designer Perf.",
+      jlCheck: "JL Check",
       ess: "ESS"
     },
     // Etapas del proceso. Vivian hardcodeadas en stageUtils.js, con
@@ -614,6 +700,91 @@ export const translations = {
       pendingApprovalBody: "Un administrador debe aprobar tu cuenta antes de que puedas acceder al dashboard. Por favor, volvé a intentarlo más tarde.",
       revoked: "Revocado"
     },
+    jlCheck: {
+      subtitle: "Herramientas de ingeniería: ESS, IP y No-Bore.",
+      loadError: "No se pudo cargar esta herramienta. Revisá tu conexión y recargá la página.",
+      storageError: "Este navegador no deja guardar. Descargá tu trabajo antes de salir.",
+      recovered: "Se recuperó lo que estabas haciendo.",
+      howTo: "Completá la hoja y usá su botón \"Save & Download File\" para bajar el archivo.",
+      notDownloaded: "Queda guardado en esta computadora, pero todavía no lo descargaste.",
+      confirmLose: "El {label} actual tiene cambios que no descargaste ni guardaste con nombre. ¿Descartarlos?",
+      wrongFile: "Ese archivo no es un {label}. Elegí el archivo .html, no el PDF.",
+      openFile: "Abrir {label}",
+      print: "Imprimir",
+      openAside: "Abrir una copia aparte",
+      new: "Nuevo",
+      project: {
+        pick: "Completar con un proyecto",
+        mine: "Mis proyectos",
+        others: "Otros proyectos",
+        alreadyNamed: "El nombre ya estaba completo, así que quedó como estaba."
+      },
+      drafts: {
+        placeholder: "Nombre (ej. SO12950 Smith)",
+        name: "Nombre para guardar este {label}",
+        save: "Guardar",
+        list: "Guardados",
+        empty: "Todavía no hay nada guardado en esta computadora.",
+        needName: "Poné un nombre para guardar.",
+        replace: "Ya hay un {label} guardado como \"{name}\". ¿Reemplazarlo?",
+        saved: "Guardado como \"{name}\".",
+        delete: "Borrar {name}",
+        confirmDelete: "¿Borrar \"{name}\"?"
+      },
+      noBore: {
+        controls: "Controles",
+        height: "Alto del panel (sistema 32 mm)",
+        heightOption: "{n} agujeros · {inches}",
+        confirmHeight: "Cambiar la altura borra los estantes marcados. ¿Seguir?",
+        clickMarks: "Al tocar un agujero se marca",
+        fixed: "Fijo",
+        adjustable: "Ajustable",
+        extra: "Extra",
+        short: {
+          fixed: "FIJO",
+          adjustable: "AJ"
+        },
+        holesUp: "Extra arriba",
+        holesDown: "Extra abajo",
+        spread: "Distribuir parejo",
+        start: "Inicio",
+        end: "Fin",
+        qty: "Cant.",
+        distribute: "Distribuir",
+        needSpread: "Completá agujero de inicio, de fin y cantidad.",
+        clear: {
+          fixed: "Limpiar fijos",
+          adjustable: "Limpiar ajustables"
+        },
+        panel: "Panel",
+        side: {
+          left: "Lado izquierdo",
+          right: "Lado derecho",
+          shared: "Panel compartido"
+        },
+        addToBoard: "Agregar al tablero",
+        openBoard: "Ver tablero",
+        boardSaved: "{side} agregado al tablero.",
+        boardTitle: "Tablero de comparación",
+        boardHint: "Misma escala para todos, apoyados en el piso, para ver si los agujeros se alinean.",
+        boardEmpty: "Agregá un panel al tablero para compararlo acá.",
+        emptyBoard: "Vaciar tablero",
+        confirmEmpty: "¿Sacar todos los paneles del tablero?",
+        removePanel: "Quitar {side}",
+        close: "Cerrar",
+        rangeHint: "Bot = agujero exacto · Top = agujero de arriba − 1\"",
+        noRanges: "Tocá los agujeros del panel para calcular los rangos.",
+        copy: "Copiar rangos",
+        copied: "Rangos copiados.",
+        copyError: "No se pudo copiar.",
+        confirmOpen: "\"{name}\" va a reemplazar lo que está en pantalla. ¿Seguir?",
+        onlyDrilled: "Solo perforados",
+        fit: "Ajustar",
+        zoomIn: "Acercar",
+        zoomOut: "Alejar",
+        hole: "Agujero {n} · {inches}"
+      }
+    },
     bloc: {
       subtitle: "Tus tareas privadas sobre los proyectos que tenés asignados.",
       loadError: "No se pudo cargar tu bloc. No se perdió nada; recargá para intentar de nuevo.",
@@ -756,6 +927,7 @@ export const translations = {
       admin: "Admin",
       teamStats: "Estadísticas del Equipo",
       designerPerf: "Rend. Diseñador",
+      jlCheck: "JL Check",
       ess: "ESS"
     },
     stages: {

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Installer Packet</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Marco negro principal */
+        .page-wrapper {
+            background-color: #fff;
+            border: 6px solid black;
+            padding: 40px;
+            width: 100%;
+            max-width: 1200px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Título gigante */
+        .header {
+            font-size: 75px; 
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+        .field-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .label {
+            font-size: 42px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .field-value {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        input[type="text"], select, textarea {
+            font-family: Arial, sans-serif;
+            font-size: 42px;
+            border: 2px dashed #ccc;
+            background: transparent;
+            text-align: center;
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: #000;
+        }
+
+        .main-input {
+            width: 800px;
+        }
+
+        /* Estilo específico para la dirección (letra un poco más pequeña y hasta 2 líneas) */
+        .address-input {
+            width: 850px;
+            font-size: 34px;
+            line-height: 1.25;
+            resize: none;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .room-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .room-number-input {
+            width: 70px !important;
+            text-align: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+
+        .room-label {
+            font-size: 34px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .room-select {
+            width: 820px;
+            font-size: 26px !important;
+        }
+
+        /* === BUTTONS & SAVE SYSTEM === */
+        .btn {
+            font-size: 26px;
+            padding: 10px 20px;
+            margin-top: 15px;
+            cursor: pointer;
+            background-color: #e0e0e0;
+            border: 1px solid #aaa;
+            border-radius: 8px;
+            color: #000;
+        }
+        
+        .btn-del {
+            background: transparent;
+            border: none;
+            color: #cc0000;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 28px;
+            margin-left: 10px;
+        }
+
+        .save-btn-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .btn-save {
+            background-color: #28a745;
+            color: white;
+            border: 1px solid #1e7e34;
+            font-size: 14px;
+            padding: 10px 15px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: 0.2s;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .btn-save:hover { background-color: #218838; }
+
+        #ipOutputText {
+            margin-top: 15px;
+            font-size: 34px;
+            max-width: 1000px;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .ip-item-tag {
+            display: inline;
+            border-bottom: 2px dotted transparent;
+            transition: 0.2s;
+        }
+
+        .ip-item-tag:hover {
+            border-bottom: 2px dotted #999;
+            background: #f0f8ff;
+        }
+        
+        .print-room-text {
+            display: none;
+        }
+
+        /* === CONFIGURACIÓN ESTRICTA PARA IMPRESIÓN === */
+        @page {
+            size: letter portrait;
+            margin: 0; 
+        }
+
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0.4in; 
+                margin: 0;
+                display: block;
+                box-sizing: border-box;
+            }
+            .page-wrapper {
+                border: 4px solid black;
+                padding: 15px 10px;
+                width: 100%;
+                max-width: 100%;
+                height: 10.2in; 
+                max-height: 10.2in;
+                overflow: hidden; 
+                justify-content: center;
+            }
+            .no-print {
+                display: none !important;
+            }
+            input[type="text"], select, textarea {
+                border: none;
+                appearance: none;
+                -webkit-appearance: none;
+                -moz-appearance: none;
+                padding: 0;
+                border-radius: 0;
+            }
+            select::-ms-expand {
+                display: none;
+            }
+            
+            .header {
+                font-size: 65px;
+                margin-bottom: 20px;
+            }
+            .field-group {
+                margin-bottom: 15px;
+            }
+            .label, input[type="text"], select, .room-label {
+                font-size: 30px; /* Slight reduction for overall fit */
+            }
+            .main-input {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box;
+            }
+            .address-input {
+                font-size: 26px !important;
+                line-height: 1.2;
+                width: 95% !important;
+            }
+            .room-row {
+                align-items: baseline;
+                justify-content: flex-start;
+                width: 100%;
+                padding: 0 20px;
+                box-sizing: border-box;
+                margin-bottom: 8px;
+            }
+            .room-number-input {
+                width: 45px !important;
+                margin-right: 10px;
+                font-size: 24px !important;
+                flex-shrink: 0;
+            }
+            .room-label {
+                font-size: 24px !important;
+                margin-right: 12px;
+                flex-shrink: 0;
+                white-space: nowrap;
+            }
+            .room-row select.room-select,
+            .room-row input.manual-color-input {
+                display: none !important;
+            }
+            .print-room-text {
+                display: block !important;
+                flex: 1;
+                font-size: 22px !important;
+                line-height: 1.25;
+                text-align: left;
+                white-space: normal;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+            }
+            #ipOutputText, .ip-item-tag {
+                font-size: 20px !important; /* Make bottom items smaller to ensure they fit */
+                line-height: 1.2;
+            }
+            .ip-item-tag {
+                border: none !important;
+                background: transparent !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- DOWNLOAD HTML BUTTON -->
+    <div class="save-btn-container no-print">
+        <button class="btn-save" onclick="downloadFilledHTML()">💾 Save &amp; Download File</button>
+    </div>
+
+    <div class="page-wrapper">
+        <div class="header">
+            INSTALLER<br>
+            PACKET
+        </div>
+
+        <div class="field-group">
+            <div class="label">Client’s Name:</div>
+            <div class="field-value">
+                <input type="text" class="main-input" value="" id="clientNameInput">
+            </div>
+        </div>
+
+        <div class="field-group">
+            <div class="label">Client’s Address:</div>
+            <div class="field-value">
+                <textarea class="main-input address-input" id="clientAddressInput" rows="2"></textarea>
+            </div>
+        </div>
+
+        <div class="field-group">
+            <div class="label">Client’s Phone Number:</div>
+            <div class="field-value">
+                <input type="text" class="main-input" value="">
+            </div>
+        </div>
+
+        <div class="field-group">
+            <div class="label">Designer’s Phone numb.</div>
+            <div class="field-value">
+                <select class="main-input" id="designerSelect" onchange="handleDesignerChange()">
+                    <option value="">-- Select Designer --</option>
+                    <option value="MANUAL_ENTRY">+ Add Custom Designer...</option>
+                </select>
+                <input type="text" id="designerManualInput" class="main-input" style="display: none;" placeholder="Designer Name - Phone Number" value="" onblur="handleDesignerBlur()">
+            </div>
+        </div>
+
+        <div class="field-group">
+            <div class="label">Collect Payment:</div>
+            <div class="field-value">
+                <input type="text" class="main-input" value="">
+            </div>
+        </div>
+
+        <div class="field-group">
+            <div class="label">Observations: </div>
+            <div id="roomList" style="width: 100%;">
+                <!-- Rooms se agregan aquí -->
+            </div>
+            <button class="btn no-print" onclick="addRoom()">+ Add Room</button>
+        </div>
+
+        <div class="field-group">
+            <div class="field-value no-print" style="margin-top: 10px; gap: 20px;">
+                <select class="main-input" id="ipSelect" style="width: auto; min-width: 400px;" onchange="toggleIpManualInput()"><!-- IP Items populated via JS --></select>
+                <input type="text" id="ipManualInput" class="main-input" style="display:none; width: 350px; font-size: 26px;" placeholder="Type custom item..." value="">
+                
+                <label style="font-size: 26px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="isPlural" style="width: 30px; height: 30px; margin: 0;"> Plural (s)
+                </label>
+                <button class="btn" style="margin-top: 0; padding: 5px 20px;" onclick="addIpItem()">Add</button>
+            </div>
+            
+            <div id="ipOutputText"></div>
+        </div>
+    </div>
+
+<script>
+    // List of restricted designers with phone numbers
+    const designers = [
+        "Blerta Veseli - 561-971-0525", 
+        "Caryn Henslovitz - 945-290-7997", 
+        "Delfina Breton - 239-288-0050", 
+        "Malanie Dalfrey - 772-278-6949", 
+        "Melissa Ann Barker - 561-587-0632", 
+        "Russell C. Reiner - 561-350-7999", 
+        "Sarah Elizabeth Manev - 561-306-6192"
+    ].sort();
+
+    // Lista consolidada de colores
+    const colors = ["AGT 3771 Alaska Oak", "AGT 3771 Light Walnut", "AGT 3771 Wenge", "Beige Oak Textured", "Bleached Linen", "Bleached White Textured", "Carbon", "Chestnut Oak", "Dark Gray Super Matte", "Dark Gray Textured", "Dark Walnut", "Dune Elm", "Espresso Textured", "Evening Elme", "Feathered Linen", "Glacial Gloss", "Gray Cloth", "Gray Textured", "Grey textured", "Iron Gray Linen", "JL Closets Alternat Color Names", "Latte Super Matte", "Light Gray Flat", "Light Gray Super Matte", "Light Oak Textured", "Light Walnut", "Mysterious Blue", "Oat Linen", "Onyx", "Sand Linen", "Silk Gray", "Silver Drift Textured", "Snow White", "Snow White (10ft)", "Soft Gray", "Stormy Grey Matte", "Striped Gray", "Sunny Elme", "Taupe Gloss", "Walnut", "Wheat Wood Textured", "Winter White"].sort();
+
+    const ipItems = [
+        "BELT Board", "BENCH TOP", "CORNER SHELF", "COUNTER-TOP", 
+        "CUSTOM BORE HOLE", "Custom bore hole", "DOUBLE PANEL", "Double panel", 
+        "DOUBLE SHELF", "Dovetail drawer", "EDGE DETAIL", "EDGEBAND", 
+        "FIREPLACE", "FLOATING SHELF", "FRAMED MIRROR", "FRIDGE INTEGRATED PANEL", 
+        "GLASS SHELF", "Glass door", "HOOK-BOARD", "Hot Tools Organizer", 
+        "KEY-LOCK", "LAMINATED", "LEG", "MIRROR", "Mirror backing", "MOLDING", 
+        "NOTCHED PANEL", "PLATFORM W/ LEG LEVELERS", "PULL OUT TRAY/SHELF", 
+        "Piano Hinge", "Pull out shelf", "ROLL OUT TRAY/SHELF", "SHELF", 
+        "SLANTED SHOE SHELF", "SLAT WALL", "SLIDING", "SUPPORT CLEAT", 
+        "Shoe fence", "Slanted shoe shelf", "Special boring pattern", 
+        "TIE Board", "TOP"
+    ];
+
+    let selectedIpItems = new Set(); 
+
+
+    function syncPrintRoomTexts() {
+        document.querySelectorAll(".room-row").forEach(row => {
+            const select = row.querySelector("select.room-select");
+            const manualInput = row.querySelector("input.manual-color-input");
+            let printSpan = row.querySelector(".print-room-text");
+            if (!printSpan) {
+                printSpan = document.createElement("span");
+                printSpan.className = "print-room-text";
+                const delBtn = row.querySelector(".btn-del");
+                if (delBtn) row.insertBefore(printSpan, delBtn);
+                else row.appendChild(printSpan);
+            }
+            let textVal = "";
+            if (manualInput && manualInput.style.display !== "none") {
+                textVal = manualInput.value.trim();
+            } else if (select && select.value !== "MANUAL_ENTRY") {
+                textVal = select.value;
+            }
+            printSpan.textContent = textVal;
+        });
+    }
+
+    window.addEventListener("beforeprint", syncPrintRoomTexts);
+
+    // SMART LOAD FOR NEW VS SAVED FILES
+    window.onload = function() {
+        const designerSelect = document.getElementById("designerSelect");
+        const isFreshFile = designerSelect.options.length <= 2;
+
+        if (isFreshFile) {
+            populateDropdown("designerSelect", designers);
+            populateIpDropdown();
+            addRoom(); 
+        } else {
+            if (document.getElementById("ipSelect").options.length === 0) {
+                populateIpDropdown();
+            }
+            document.querySelectorAll('select').forEach(select => {
+                const selectedOpt = select.querySelector('option[selected="selected"]');
+                if (selectedOpt) {
+                    select.value = selectedOpt.value;
+                }
+            });
+            attachRoomListeners();
+            rebuildIpSetFromDOM();
+        }
+        syncPrintRoomTexts();
+    };
+
+    function populateDropdown(id, array) {
+        const select = document.getElementById(id);
+        array.forEach(item => {
+            let option = document.createElement("option");
+            option.value = item;
+            option.text = item;
+            select.appendChild(option);
+        });
+    }
+
+    // === DESIGNER MANUAL ENTRY ===
+    function handleDesignerChange() {
+        const designerSelect = document.getElementById("designerSelect");
+        const designerManualInput = document.getElementById("designerManualInput");
+        if (designerSelect.value === "MANUAL_ENTRY") {
+            designerSelect.style.display = "none";
+            designerManualInput.style.display = "inline-block";
+            designerManualInput.focus();
+        }
+    }
+
+    function handleDesignerBlur() {
+        const designerSelect = document.getElementById("designerSelect");
+        const designerManualInput = document.getElementById("designerManualInput");
+        if (designerManualInput.value.trim() === "") {
+            designerManualInput.style.display = "none";
+            designerSelect.style.display = "inline-block";
+            designerSelect.value = "";
+        }
+    }
+
+    // Re-attach events to saved room rows
+    function attachRoomListeners() {
+        document.querySelectorAll(".room-row").forEach(row => {
+            const select = row.querySelector("select.room-select");
+            const manualInput = row.querySelector("input.manual-color-input");
+            const delBtn = row.querySelector(".btn-del");
+
+            if (select && manualInput) {
+                select.onchange = function() {
+                    if (this.value === "MANUAL_ENTRY") {
+                        select.style.display = "none";
+                        manualInput.style.display = "inline-block";
+                        manualInput.focus();
+                    }
+                    syncPrintRoomTexts();
+                };
+                manualInput.oninput = syncPrintRoomTexts;
+                manualInput.onblur = function() {
+                    if (this.value.trim() === "") {
+                        manualInput.style.display = "none";
+                        select.style.display = "inline-block";
+                        select.value = "";
+                    }
+                    syncPrintRoomTexts();
+                };
+            }
+            if (delBtn) {
+                delBtn.onclick = function() {
+                    row.remove();
+                };
+            }
+        });
+    }
+
+    function addRoom() {
+        const roomList = document.getElementById("roomList");
+        
+        const row = document.createElement("div");
+        row.className = "room-row";
+
+        const numInput = document.createElement("input");
+        numInput.type = "text";
+        numInput.className = "room-number-input";
+        numInput.value = document.querySelectorAll(".room-row").length + 1;
+
+        const roomLabel = document.createElement("span");
+        roomLabel.className = "room-label";
+        roomLabel.textContent = "ROOM:";
+
+        const select = document.createElement("select");
+        select.className = "room-select";
+        let defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.text = "";
+        select.appendChild(defaultOption);
+        
+        let manualOption = document.createElement("option");
+        manualOption.value = "MANUAL_ENTRY";
+        manualOption.text = "+ Add Custom Color...";
+        select.appendChild(manualOption);
+
+        colors.forEach(color => {
+            let option = document.createElement("option");
+            option.value = color;
+            option.text = color;
+            select.appendChild(option);
+        });
+
+        const manualInput = document.createElement("input");
+        manualInput.type = "text";
+        manualInput.className = "room-select manual-color-input";
+        manualInput.style.display = "none";
+        manualInput.placeholder = "Type custom color...";
+        
+        select.onchange = function() {
+            if (this.value === "MANUAL_ENTRY") {
+                select.style.display = "none";
+                manualInput.style.display = "inline-block";
+                manualInput.focus();
+            }
+            syncPrintRoomTexts();
+        };
+        
+        manualInput.oninput = syncPrintRoomTexts;
+        manualInput.onblur = function() {
+            if (this.value.trim() === "") {
+                manualInput.style.display = "none";
+                select.style.display = "inline-block";
+                select.value = ""; 
+            }
+            syncPrintRoomTexts();
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.innerHTML = "✖";
+        delBtn.className = "btn-del no-print";
+        delBtn.title = "Delete Room";
+        delBtn.onclick = function() {
+            row.remove();
+        };
+
+        row.appendChild(numInput);
+        row.appendChild(roomLabel);
+        const printSpan = document.createElement("span");
+        printSpan.className = "print-room-text";
+
+        row.appendChild(select);
+        row.appendChild(manualInput);
+        row.appendChild(printSpan);
+        row.appendChild(delBtn);
+        
+        roomList.appendChild(row);
+    }
+
+    function populateIpDropdown() {
+        const ipSelect = document.getElementById("ipSelect");
+        ipSelect.innerHTML = '<option value="">-- Add IP Item --</option><option value="MANUAL_ENTRY">+ Add Custom Item...</option>';
+
+        const sortedIps = [...new Set(ipItems)].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+        
+        sortedIps.forEach(item => {
+            let option = document.createElement("option");
+            option.value = item;
+            option.text = item;
+            ipSelect.appendChild(option);
+        });
+    }
+
+    function toggleIpManualInput() {
+        const ipSelect = document.getElementById("ipSelect");
+        const ipManualInput = document.getElementById("ipManualInput");
+        if (ipSelect.value === "MANUAL_ENTRY") {
+            ipManualInput.style.display = "inline-block";
+            ipManualInput.focus();
+        } else {
+            ipManualInput.style.display = "none";
+        }
+    }
+
+    function makePlural(text) {
+        if (!text) return text;
+        const isUpper = text === text.toUpperCase() && /[A-Z]/.test(text);
+        
+        if (text.toUpperCase().includes("SHELF")) {
+            if (isUpper) return text.replace("SHELF", "SHELVES");
+            if (text.includes("Shelf")) return text.replace("Shelf", "Shelves");
+            return text.replace("shelf", "shelves");
+        }
+        
+        if (text.toUpperCase().endsWith("S")) return text;
+        
+        if (isUpper) {
+            return text + "S";
+        } else {
+            return text + "s";
+        }
+    }
+
+    function addIpItem() {
+        const ipSelect = document.getElementById("ipSelect");
+        const ipManualInput = document.getElementById("ipManualInput");
+        const isPlural = document.getElementById("isPlural").checked;
+        
+        let selectedValue = ipSelect.value;
+
+        if (selectedValue === "MANUAL_ENTRY") {
+            selectedValue = ipManualInput.value.trim();
+        }
+        
+        if (selectedValue !== "") {
+            if (isPlural) {
+                selectedValue = makePlural(selectedValue);
+            }
+            selectedIpItems.add(selectedValue);
+            renderIpList();
+            
+            ipSelect.value = ""; 
+            ipManualInput.value = "";
+            ipManualInput.style.display = "none";
+            document.getElementById("isPlural").checked = false;
+        }
+    }
+
+    function updateItemInSet(oldValue, newValue) {
+        if (oldValue !== newValue && newValue.trim() !== "") {
+            selectedIpItems.delete(oldValue);
+            selectedIpItems.add(newValue.trim());
+        }
+        renderIpList();
+    }
+
+    function renderIpList() {
+        const output = document.getElementById("ipOutputText");
+        output.innerHTML = ""; 
+        
+        const sortedItems = Array.from(selectedIpItems).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+        
+        sortedItems.forEach((item, index) => {
+            const spanContainer = document.createElement("span");
+            
+            const textSpan = document.createElement("span");
+            textSpan.className = "ip-item-tag";
+            textSpan.contentEditable = "true";
+            textSpan.innerHTML = item;
+            textSpan.title = "Click to edit text";
+            
+            textSpan.onblur = function() {
+                updateItemInSet(item, textSpan.innerText);
+            };
+            
+            const delBtn = document.createElement("span");
+            delBtn.innerHTML = " ✖";
+            delBtn.className = "no-print";
+            delBtn.style.color = "red";
+            delBtn.style.cursor = "pointer";
+            delBtn.style.fontSize = "26px";
+            delBtn.style.marginLeft = "5px";
+            delBtn.title = "Delete Item";
+            delBtn.onclick = function() {
+                selectedIpItems.delete(item);
+                renderIpList();
+            };
+            
+            spanContainer.appendChild(textSpan);
+            spanContainer.appendChild(delBtn);
+
+            if (index < sortedItems.length - 1) {
+                const comma = document.createElement("span");
+                comma.innerHTML = ", ";
+                spanContainer.appendChild(comma);
+            }
+            
+            output.appendChild(spanContainer);
+        });
+    }
+
+    function rebuildIpSetFromDOM() {
+        selectedIpItems.clear();
+        const spans = document.querySelectorAll(".ip-item-tag");
+        spans.forEach(span => {
+            selectedIpItems.add(span.innerText.trim());
+        });
+        renderIpList();
+    }
+
+    // === DOM SAVE SYSTEM ===
+    function downloadFilledHTML() {
+        syncPrintRoomTexts();
+        document.querySelectorAll('input').forEach(input => {
+            if (input.type === 'text' || input.type === 'number') {
+                input.setAttribute('value', input.value || "");
+            } else if (input.type === 'checkbox') {
+                if (input.checked) input.setAttribute('checked', 'checked');
+                else input.removeAttribute('checked');
+            }
+        });
+
+        document.querySelectorAll('textarea').forEach(textarea => {
+            textarea.textContent = textarea.value;
+        });
+
+        document.querySelectorAll('select').forEach(select => {
+            Array.from(select.options).forEach(opt => {
+                if (opt.value === select.value) {
+                    opt.setAttribute('selected', 'selected');
+                } else {
+                    opt.removeAttribute('selected');
+                }
+            });
+        });
+
+        let htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        
+        let blob = new Blob([htmlContent], { type: 'text/html' });
+        let url = URL.createObjectURL(blob);
+        
+        let a = document.createElement('a');
+        let clientName = document.getElementById('clientNameInput').value.trim();
+        let fileName = clientName ? "IP_" + clientName.replace(/ /g, "_") + "_FILLED.html" : "IP_FILLED.html";
+        
+        a.download = fileName;
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+</script>
+
+</body></html>

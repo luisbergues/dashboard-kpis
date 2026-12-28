@@ -44,6 +44,7 @@ const PipelineView = lazy(() => import('./views/PipelineView'))
 const MaterialsView = lazy(() => import('./views/MaterialsView'))
 const MyProjectsView = lazy(() => import('./views/MyProjectsView'))
 const BlocView = lazy(() => import('./views/BlocView'))
+const JlCheckView = lazy(() => import('./views/JlCheckView'))
 const DesignQualityView = lazy(() => import('./views/DesignQualityView'))
 const ProjectDetailView = lazy(() => import('./views/ProjectDetailView'))
 const LogbookView = lazy(() => import('./views/LogbookView'))
@@ -701,6 +702,8 @@ function App() {
       case 'pipeline': return <PipelineView data={mergedData} currentUser={currentUser} userProfile={userProfile} focusedProjectSo={focusedProjectSo} clearFocusedProjectSo={() => setFocusedProjectSo(null)} focusedNoteRef={focusedNoteRef} clearFocusedNoteRef={() => setFocusedNoteRef(null)} engineerDirectory={engineerDirectory} unreadByProject={unreadByProject} tagsByNote={tagsByNote} />;
       case 'bloc':
         return isDesigner ? null : <BlocView key={currentUser?.uid} data={mergedData} currentUser={currentUser} userProfile={userProfile} />;
+      case 'jl-check':
+        return isDesigner ? null : <JlCheckView key={currentUser?.uid} data={mergedData} currentUser={currentUser} userProfile={userProfile} />;
       case 'materials':
         return isDesigner ? null : <MaterialsView data={mergedData} />;
       case 'quality': 

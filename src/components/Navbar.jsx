@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, ListTodo, CircleDollarSign, Hammer, CalendarDays, LogOut, User, Briefcase, ChevronDown, ChevronLeft, ChevronRight, Award, Sun, Moon, Activity, ShieldCheck, FileStack, NotebookPen } from 'lucide-react';
+import { LayoutDashboard, ListTodo, CircleDollarSign, Hammer, CalendarDays, LogOut, User, Briefcase, ChevronDown, ChevronLeft, ChevronRight, Award, Sun, Moon, Activity, ShieldCheck, FileStack, NotebookPen, DraftingCompass } from 'lucide-react';
 import { auth, db, ref, set, signOut } from '../utils/firebase';
 import { useLanguage } from '../utils/LanguageContext';
 import { useTheme } from '../utils/ThemeContext';
@@ -40,6 +40,7 @@ export default function Navbar({ activeTab, setActiveTab, userProfile, isSuperAd
     ...(userProfile ? [{ id: 'my-projects', label: t('navbar.myProjects'), icon: Briefcase }] : []),
     ...(userProfile ? [{ id: 'bloc', label: t('navbar.bloc'), icon: NotebookPen }] : []),
     { id: 'pipeline', label: t('navbar.pipeline'), icon: ListTodo },
+    ...(userProfile ? [{ id: 'jl-check', label: t('navbar.jlCheck'), icon: DraftingCompass }] : []),
     { id: 'materials', label: t('navbar.materials'), icon: Hammer },
     ...(userProfile?.role !== 'administrative' ? [{ id: 'quality', label: t('navbar.teamStats'), icon: Award }] : []),
     // Oculto mientras el modulo este en pausa (ver featureFlags.js).
