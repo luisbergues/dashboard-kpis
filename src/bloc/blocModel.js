@@ -169,10 +169,14 @@ export function pinPosition(rows, toIndex) {
  *   'none' sin fecha; 'hot' vencido o hasta 7 días (rojo);
  *   'warm' hasta 21 días (ámbar); 'ok' más de 21 días (verde).
  */
-// eslint-disable-next-line no-unused-vars -- el parámetro se usa al implementar
 export function urgency(days) {
-  // TODO(human)
-  return 'none';
+  // Sin fecha no hay urgencia. `Number.isFinite` cubre de una null, undefined
+  // y NaN: cualquier cosa que no sea un número usable cae en 'none'.
+  if (!Number.isFinite(days)) return 'none';
+  // Los umbrales son inclusivos y el vencido entra en 'hot' (days negativo).
+  if (days <= 7) return 'hot';
+  if (days <= 21) return 'warm';
+  return 'ok';
 }
 
 export function progress(milestones) {

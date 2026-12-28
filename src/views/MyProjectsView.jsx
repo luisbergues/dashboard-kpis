@@ -354,13 +354,17 @@ function MyProjectsViewInner({
   // El historial se recalcula en cada refresco de datos (cada 30 s) y puede
   // ACHICARSE: por ejemplo si un proyecto se archiva sin snapshot y sus
   // semanas dejan de contar. Si eso pasa mientras el usuario esta mirando
-  // semanas viejas, `weekOffset` queda apuntando mas atras de lo que existe.
-  // El calculo ya se protege solo (acota el offset para dibujar), pero el
-  // ESTADO de la vista sigue alto, asi que las flechas dejan de responder
-  // hasta que el usuario hace varios clicks "en el vacio".
-  useEffect(() => {
-    // TODO(human): reconciliar weekOffset cuando maxWeekOffset se achica.
-  }, [maxWeekOffset]);
+  // semanas viejas, `weekOffset` (el ESTADO) queda apuntando mas atras de lo
+  // que existe y las flechas dejan de responder hasta varios clicks "en el
+  // vacio".
+  //
+  // En vez de corregir el estado desde un efecto (un render extra por cada
+  // refresco, y otro `set-state-in-effect`), las flechas leen el offset
+  // EFECTIVO: `calculateWeeklyCompletions` ya acota el offset a lo que existe
+  // y lo devuelve en `weekOffset`. Ese valor siempre esta en rango, asi que la
+  // reconciliacion es automatica. El estado puede quedar alto sin molestar:
+  // el proximo click lo recalcula desde el efectivo, no desde el estado viejo.
+  const effectiveWeekOffset = weeklyDataRaw.weekOffset ?? 0;
   // Los labels de las series salen del diccionario estatico (antes estaban
   // fijos en ingles dentro de kpiCalculator).
   // El color de cada serie sale de su `tone` (kpiCalculator no conoce el
@@ -1533,11 +1537,11 @@ function MyProjectsViewInner({
                         <button
                           type="button"
                           className="btn-icon"
-                          onClick={() => setWeekOffset(o => Math.min(maxWeekOffset, o + 1))}
-                          disabled={weekOffset >= maxWeekOffset}
+                          onClick={() => setWeekOffset(Math.min(maxWeekOffset, effectiveWeekOffset + 1))}
+                          disabled={effectiveWeekOffset >= maxWeekOffset}
                           aria-label={language === 'es' ? 'Semanas anteriores' : 'Earlier weeks'}
                           title={language === 'es' ? 'Semanas anteriores' : 'Earlier weeks'}
-                          style={{ padding: '2px', opacity: weekOffset >= maxWeekOffset ? 0.3 : 1 }}
+                          style={{ padding: '2px', opacity: effectiveWeekOffset >= maxWeekOffset ? 0.3 : 1 }}
                         >
                           <ChevronLeft size={16} />
                         </button>
@@ -1549,11 +1553,11 @@ function MyProjectsViewInner({
                         <button
                           type="button"
                           className="btn-icon"
-                          onClick={() => setWeekOffset(o => Math.max(0, o - 1))}
-                          disabled={weekOffset <= 0}
+                          onClick={() => setWeekOffset(Math.max(0, effectiveWeekOffset - 1))}
+                          disabled={effectiveWeekOffset <= 0}
                           aria-label={language === 'es' ? 'Semanas siguientes' : 'Later weeks'}
                           title={language === 'es' ? 'Semanas siguientes' : 'Later weeks'}
-                          style={{ padding: '2px', opacity: weekOffset <= 0 ? 0.3 : 1 }}
+                          style={{ padding: '2px', opacity: effectiveWeekOffset <= 0 ? 0.3 : 1 }}
                         >
                           <ChevronRight size={16} />
                         </button>
